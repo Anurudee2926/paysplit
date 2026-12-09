@@ -20,6 +20,7 @@ model User {
   transactions    LedgerTransaction[]
   salaryAccount   SalaryAccount?
   wallets         Wallet[]
+  idempotencyRecords IdempotencyRecord[]
 }
 
 model SalaryAccount {
@@ -134,4 +135,27 @@ enum TransactionStatus {
 enum EntryDirection {
   DEBIT
   CREDIT
+}
+
+enum IdempotencyStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model IdempotencyRecord {
+  id          String            @id @default(uuid())
+  userId      String
+  key         String
+  requestHash String
+  status      IdempotencyStatus @default(PROCESSING)
+  response    Json?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  expiresAt   DateTime
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, key])
+  @@index([expiresAt])
 }
