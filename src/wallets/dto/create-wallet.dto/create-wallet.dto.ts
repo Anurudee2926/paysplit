@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 
 export class CreateWalletDto {
   @IsString()
@@ -6,7 +6,7 @@ export class CreateWalletDto {
   @Length(2, 50)
   name: string;
 
-  @IsString()
-  @IsNotEmpty()
-  currency: string;
+  @IsOptional()
+  @IsIn(['NGN'])
+  currency?: string;
 }

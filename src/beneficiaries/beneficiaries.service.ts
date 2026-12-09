@@ -1,40 +1,24 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateBeneficiaryDto } from './dto/create-beneficiary.dto/create-beneficiary.dto';
 
 @Injectable()
 export class BeneficiariesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(
-    userId: string,
-    data: {
-      accountName: string;
-      accountNumber: string;
-      bankCode: string;
-      bankName: string;
-    },
-  ) {
-    if (
-      !data.accountName?.trim() ||
-      !data.accountNumber?.trim() ||
-      !data.bankCode?.trim() ||
-      !data.bankName?.trim()
-    ) {
-      throw new BadRequestException('All beneficiary details are required.');
-    }
-
+  create(userId: string, dto: CreateBeneficiaryDto) {
     return this.prisma.beneficiary.create({
       data: {
         userId,
-        accountName: data.accountName.trim(),
-        accountNumber: data.accountNumber.trim(),
-        bankCode: data.bankCode.trim(),
-        bankName: data.bankName.trim(),
+        accountName: dto.accountName.trim(),
+        accountNumber: dto.accountNumber,
+        bankCode: dto.bankCode,
+        bankName: dto.bankName.trim(),
       },
     });
   }
 
-  async findAll(userId: string) {
+  findAll(userId: string) {
     return this.prisma.beneficiary.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },

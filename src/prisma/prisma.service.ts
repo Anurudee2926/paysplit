@@ -20,15 +20,6 @@ export class PrismaService
     const databaseUrl =
       configService.getOrThrow<string>('DATABASE_URL');
 
-    const parsedUrl = new URL(databaseUrl);
-
-    console.log('NEST DATABASE CONFIG:', {
-      protocol: parsedUrl.protocol,
-      hostname: parsedUrl.hostname,
-      database: parsedUrl.pathname,
-      port: parsedUrl.port || 'default',
-    });
-
     const pool = new Pool({
       connectionString: databaseUrl,
     });

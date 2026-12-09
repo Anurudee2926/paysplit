@@ -1,36 +1,36 @@
-
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { createObserveModule } from '@nestjs/observe';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { AllExceptionsFilter } from './common/all-exceptions.filter';
+import { BigIntSerializerInterceptor } from './common/bigint.interceptor';
+import { AllocationsModule } from './allocations/allocations.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UsersModule } from './users/users.module';
-import { AllocationsModule } from './allocations/allocations.module';
-import { WalletsModule } from './wallets/wallets.module';
+import { AuthModule } from './auth/auth.module';
 import { BeneficiariesModule } from './beneficiaries/beneficiaries.module';
 import { LedgerModule } from './ledger/ledger.module';
-import { SalaryAccountsModule } from './salary-accounts/salary-accounts.module';
 import { PrismaModule } from './prisma/prisma.module';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { SalaryAccountsModule } from './salary-accounts/salary-accounts.module';
+import { UsersModule } from './users/users.module';
+import { WalletsModule } from './wallets/wallets.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'paysplit-api',
-    }),
+    PrismaModule,
+    AuthModule,
     UsersModule,
-    AllocationsModule,
     WalletsModule,
     BeneficiariesModule,
+    AllocationsModule,
     LedgerModule,
     SalaryAccountsModule,
-    PrismaModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_INTERCEPTOR, useClass: BigIntSerializerInterceptor },
+  ],
 })
 export class AppModule {}

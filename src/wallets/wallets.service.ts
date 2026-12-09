@@ -1,27 +1,18 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateWalletDto } from './dto/create-wallet.dto/create-wallet.dto';
 
 @Injectable()
 export class WalletsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(
-    userId: string,
-    data: { name: string },
-  ) {
-    if (!data.name?.trim()) {
-      throw new BadRequestException('Wallet name is required.');
-    }
-
+  create(userId: string, dto: CreateWalletDto) {
     return this.prisma.wallet.create({
-      data: {
-        userId,
-        name: data.name.trim(),
-      },
+      data: { userId, name: dto.name.trim(), currency: dto.currency ?? 'NGN' },
     });
   }
 
-  async findAll(userId: string) {
+  findAll(userId: string) {
     return this.prisma.wallet.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },

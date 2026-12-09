@@ -43,6 +43,8 @@ model Wallet {
   createdAt       DateTime         @default(now())
   allocationRules AllocationRule[]
   user            User             @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 model Beneficiary {
@@ -55,13 +57,15 @@ model Beneficiary {
   createdAt       DateTime         @default(now())
   allocationRules AllocationRule[]
   user            User             @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 model AllocationRule {
   id            String         @id @default(uuid())
   userId        String
-  walletId      String?
-  beneficiaryId String?
+  walletId      String?        @unique
+  beneficiaryId String?        @unique
   type          AllocationType
   value         BigInt
   priority      Int
@@ -71,6 +75,8 @@ model AllocationRule {
   beneficiary   Beneficiary?   @relation(fields: [beneficiaryId], references: [id])
   user          User           @relation(fields: [userId], references: [id])
   wallet        Wallet?        @relation(fields: [walletId], references: [id])
+
+  @@index([userId])
 }
 
 model LedgerTransaction {
@@ -81,6 +87,8 @@ model LedgerTransaction {
   createdAt DateTime          @default(now())
   entries   LedgerEntry[]
   user      User              @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 model LedgerEntry {
@@ -95,12 +103,6 @@ model LedgerEntry {
   transaction   LedgerTransaction @relation(fields: [transactionId], references: [id])
 
   @@index([accountType, accountId])
-}
-
-model playing_with_neon {
-  id    Int    @id @default(autoincrement())
-  name  String
-  value Float? @db.Real
 }
 
 enum KycStatus {

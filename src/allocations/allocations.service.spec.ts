@@ -1,142 +1,78 @@
-
-import { Test, TestingModule } from '@nestjs/testing';
-import { AllocationsService } from './allocations.service';
-import { PrismaService } from '../prisma/prisma.service';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { AllocationType } from '../generated/prisma/client';
+import { AllocationsService } from './allocations.service';
 
-describe('AllocationsService', () => {
-  let service: AllocationsService;
+function setup(overrides: Record<string, any> = {}) {
+  const prisma: any = {
+    wallet: { findFirst: jest.fn().mockResolvedValue({ id: 'w' }) },
+    beneficiary: { findFirst: jest.fn().mockResolvedValue({ id: 'b' }) },
+    allocationRule: {
+      findFirst: jest.fn().mockResolvedValue(null),
+      findMany: jest.fn().mockResolvedValue([]),
+      create: jest.fn().mockImplementation(async ({ data }) => ({ id: 'r1', ...data })),
+    },
+    ...overrides,
+  };
+  return { prisma, service: new AllocationsService(prisma) };
+}
+const W = '8c1d0f0e-1111-4111-8111-111111111111';
+const B = '8c1d0f0e-2222-4222-8222-222222222222';
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        AllocationsService,
-        {
-          provide: PrismaService,
-          useValue: {},
-        },
-      ],
-    }).compile();
-
-    service = module.get<AllocationsService>(AllocationsService);
+describe('AllocationsService.create', () => {
+  it('requires exactly one destination', async () => {
+    const { service } = setup();
+    await expect(
+      service.create('u', { type: AllocationType.FIXED, value: '100', priority: 1 }),
+    ).rejects.toThrow('exactly one');
+    await expect(
+      service.create('u', { walletId: W, beneficiaryId: B, type: AllocationType.FIXED, value: '100', priority: 1 }),
+    ).rejects.toThrow('exactly one');
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  it('rejects destinations owned by someone else', async () => {
+    const { service, prisma } = setup();
+    prisma.wallet.findFirst.mockResolvedValue(null);
+    await expect(
+      service.create('u', { walletId: W, type: AllocationType.FIXED, value: '100', priority: 1 }),
+    ).rejects.toThrow('Wallet not found');
+    expect(prisma.wallet.findFirst).toHaveBeenCalledWith({ where: { id: W, userId: 'u' } });
   });
 
-  it('should calculate fixed allocation', () => {
-    const rules = [
-      {
-        id: '1',
-        type: AllocationType.FIXED,
-        value: 100000n,
-        priority: 1,
-      },
-    ];
-
-    const result = service.calculateAllocations(600000n, rules);
-
-    expect(result.allocations[0].amount).toBe(100000n);
-    expect(result.unallocatedAmount).toBe(500000n);
+  it('rejects a second rule for the same destination', async () => {
+    const { service, prisma } = setup();
+    prisma.allocationRule.findFirst.mockResolvedValue({ id: 'existing' });
+    await expect(
+      service.create('u', { walletId: W, type: AllocationType.FIXED, value: '100', priority: 1 }),
+    ).rejects.toThrow(ConflictException);
   });
 
-  it('should calculate percentage allocation', () => {
-    const rules = [
-      {
-        id: '1',
-        type: AllocationType.PERCENTAGE,
-        value: 1000n,
-        priority: 1,
-      },
-    ];
-
-    const result = service.calculateAllocations(600000n, rules);
-
-    expect(result.allocations[0].amount).toBe(60000n);
-    expect(result.unallocatedAmount).toBe(540000n);
+  it('caps a single percentage at 100% and the active total at 100%', async () => {
+    const { service, prisma } = setup();
+    await expect(
+      service.create('u', { walletId: W, type: AllocationType.PERCENTAGE, value: '10001', priority: 1 }),
+    ).rejects.toThrow(BadRequestException);
+    prisma.allocationRule.findMany.mockResolvedValue([{ value: 9500n }]);
+    await expect(
+      service.create('u', { walletId: W, type: AllocationType.PERCENTAGE, value: '600', priority: 2 }),
+    ).rejects.toThrow('exceed 100%');
   });
 
-  it('should respect allocation priority', () => {
-    const rules = [
-      {
-        id: '2',
-        type: AllocationType.FIXED,
-        value: 100000n,
-        priority: 2,
-      },
-      {
-        id: '1',
-        type: AllocationType.FIXED,
-        value: 50000n,
-        priority: 1,
-      },
-    ];
-
-    const result = service.calculateAllocations(600000n, rules);
-
-    expect(result.allocations[0].ruleId).toBe('1');
-    expect(result.allocations[1].ruleId).toBe('2');
+  it('creates a valid rule with a bigint value', async () => {
+    const { service, prisma } = setup();
+    const rule = await service.create('u', { walletId: W, type: AllocationType.FIXED, value: '10000000', priority: 1 });
+    expect(rule.value).toBe(10000000n);
+    expect(prisma.allocationRule.create).toHaveBeenCalled();
   });
+});
 
-  it('should reject allocations exceeding available salary', () => {
-    const rules = [
-      {
-        id: '1',
-        type: AllocationType.FIXED,
-        value: 700000n,
-        priority: 1,
-      },
-    ];
-
-    expect(() =>
-      service.calculateAllocations(600000n, rules),
-    ).toThrow('Insufficient salary');
-  });
-
-  it('should reject zero salary', () => {
-    expect(() =>
-      service.calculateAllocations(0n, []),
-    ).toThrow('Salary must be greater than zero.');
-  });
-
-  it('should calculate mixed fixed and percentage allocations', () => {
-    const rules = [
-      {
-        id: '1',
-        type: AllocationType.PERCENTAGE,
-        value: 1000n,
-        priority: 1,
-      },
-      {
-        id: '2',
-        type: AllocationType.FIXED,
-        value: 100000n,
-        priority: 2,
-      },
-      {
-        id: '3',
-        type: AllocationType.FIXED,
-        value: 50000n,
-        priority: 3,
-      },
-      {
-        id: '4',
-        type: AllocationType.FIXED,
-        value: 200000n,
-        priority: 4,
-      },
-    ];
-
-    const result = service.calculateAllocations(600000n, rules);
-
-    expect(result.allocations.map((item) => item.amount)).toEqual([
-      60000n,
-      100000n,
-      50000n,
-      200000n,
+describe('AllocationsService.preview', () => {
+  it('plans only the signed-in user\'s active rules', async () => {
+    const { service, prisma } = setup();
+    prisma.allocationRule.findMany.mockResolvedValue([
+      { id: 'a', type: 'FIXED', value: 100000n, priority: 1, createdAt: new Date() },
     ]);
-
-    expect(result.unallocatedAmount).toBe(190000n);
+    const plan = await service.preview('u', 600000n);
+    expect(prisma.allocationRule.findMany).toHaveBeenCalledWith({ where: { userId: 'u', isActive: true } });
+    expect(plan.remaining).toBe(500000n);
   });
 });
