@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String              @id @default(uuid())
+  email           String              @unique
+  firstName       String
+  lastName        String
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  kycStatus       KycStatus           @default(PENDING)
+  allocationRules AllocationRule[]
+  beneficiaries   Beneficiary[]
+  transactions    LedgerTransaction[]
+  salaryAccount   SalaryAccount?
+  wallets         Wallet[]
+}
+
+model SalaryAccount {
+  id                   String        @id @default(uuid())
+  userId               String        @unique
+  virtualAccountNumber String?       @unique
+  bankName             String?
+  providerAccountId    String?
+  currency             String        @default("NGN")
+  status               AccountStatus @default(PENDING)
+  createdAt            DateTime      @default(now())
+  user                 User          @relation(fields: [userId], references: [id])
+}
+
+model Wallet {
+  id              String           @id @default(uuid())
+  userId          String
+  name            String
+  currency        String           @default("NGN")
+  status          AccountStatus    @default(ACTIVE)
+  createdAt       DateTime         @default(now())
+  allocationRules AllocationRule[]
+  user            User             @relation(fields: [userId], references: [id])
+}
+
+model Beneficiary {
+  id              String           @id @default(uuid())
+  userId          String
+  accountName     String
+  accountNumber   String
+  bankCode        String
+  bankName        String?
+  createdAt       DateTime         @default(now())
+  allocationRules AllocationRule[]
+  user            User             @relation(fields: [userId], references: [id])
+}
+
+model AllocationRule {
+  id            String         @id @default(uuid())
+  userId        String
+  walletId      String?
+  beneficiaryId String?
+  type          AllocationType
+  value         BigInt
+  priority      Int
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  beneficiary   Beneficiary?   @relation(fields: [beneficiaryId], references: [id])
+  user          User           @relation(fields: [userId], references: [id])
+  wallet        Wallet?        @relation(fields: [walletId], references: [id])
+}
+
+model LedgerTransaction {
+  id        String            @id @default(uuid())
+  userId    String
+  reference String            @unique
+  status    TransactionStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  entries   LedgerEntry[]
+  user      User              @relation(fields: [userId], references: [id])
+}
+
+model LedgerEntry {
+  id            String            @id @default(uuid())
+  transactionId String
+  accountType   String
+  accountId     String
+  direction     EntryDirection
+  amount        BigInt
+  currency      String            @default("NGN")
+  createdAt     DateTime          @default(now())
+  transaction   LedgerTransaction @relation(fields: [transactionId], references: [id])
+
+  @@index([accountType, accountId])
+}
+
+model playing_with_neon {
+  id    Int    @id @default(autoincrement())
+  name  String
+  value Float? @db.Real
+}
+
+enum KycStatus {
+  PENDING
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum AllocationType {
+  FIXED
+  PERCENTAGE
+}
+
+enum TransactionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REVERSED
+}
+
+enum EntryDirection {
+  DEBIT
+  CREDIT
+}
