@@ -13,6 +13,9 @@ import { PrismaModule } from './prisma/prisma.module';
 import { SalaryAccountsModule } from './salary-accounts/salary-accounts.module';
 import { UsersModule } from './users/users.module';
 import { WalletsModule } from './wallets/wallets.module';
+import { KycModule } from './kyc/kyc.module';
+
+
 
 @Module({
   imports: [
@@ -20,6 +23,7 @@ import { WalletsModule } from './wallets/wallets.module';
     PrismaModule,
     AuthModule,
     UsersModule,
+    KycModule,  
     WalletsModule,
     BeneficiariesModule,
     AllocationsModule,

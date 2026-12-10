@@ -6,7 +6,7 @@ NestJS + Prisma 7 + PostgreSQL (Neon) backend that splits a salary into wallets 
 
 | Area | State |
 |---|---|
-| Auth (JWT guard, per-user scoping) | Done. Sign-up/sign-in/reset live at the identity provider |
+| Auth (JWT guard, per-user scoping; ES256/RS256 via Supabase JWKS, HS256 for dev) | Done. Sign-up/sign-in/reset live at Supabase |
 | Wallets, beneficiaries, rules (create/list) | Done, validated |
 | Split engine (priority, % of original, skip-not-partial, rounding down) | Done, unit-tested |
 | Double-entry ledger service + derived balances | Done, internal only |
@@ -20,7 +20,7 @@ NestJS + Prisma 7 + PostgreSQL (Neon) backend that splits a salary into wallets 
 
 ```bash
 npm install
-cp .env.example .env        # fill in DATABASE_URL and JWT_SECRET
+cp .env.example .env        # fill in DATABASE_URL, SUPABASE_URL (and JWT_SECRET for local dev tokens)
 npx prisma generate
 npx prisma migrate deploy
 npm run start:dev

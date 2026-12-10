@@ -112,6 +112,15 @@ enum KycStatus {
   VERIFIED
   REJECTED
 }
+  identityType         IdentityType?
+  identityStatus       KycCheckStatus @default(PENDING)
+  livenessStatus       KycCheckStatus @default(PENDING)
+  kycProvider          String?
+  kycProviderRequestId String?        @unique
+  kycProviderReference String?        @unique
+  kycProviderUrl       String?
+  identityNumberMasked String?
+  kycCompletedAt       DateTime?
 
 enum AccountStatus {
   PENDING
@@ -158,4 +167,16 @@ model IdempotencyRecord {
 
   @@unique([userId, key])
   @@index([expiresAt])
+}
+enum IdentityType {
+  BVN
+  NIN
+}
+
+enum KycCheckStatus {
+  PENDING
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+  FAILED
 }

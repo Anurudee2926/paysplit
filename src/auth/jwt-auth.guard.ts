@@ -33,7 +33,7 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Missing bearer token.');
     }
 
-    const claims = this.tokens.verify(header.slice(7).trim());
+    const claims = await this.tokens.verify(header.slice(7).trim());
     const user = await this.users.ensureFromClaims(claims);
     req.user = { id: user.id, email: user.email };
     return true;
