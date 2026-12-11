@@ -1,6 +1,6 @@
 # Demo script (3–5 minutes)
 
-Record your screen with Swagger UI (`https://YOUR-SERVICE.onrender.com/docs`) on one side and the database or a terminal on the other. Before recording, prepare a test user, the HePaid sandbox test card, a selfie image, and the Dojah sandbox test NIN/BVN.
+Record your screen with Swagger UI (`https://paysplit-api-x517.onrender.com/docs`) on one side and the database or a terminal on the other. Before recording, prepare a test user, the HePaid sandbox test card, a selfie image, and the Dojah sandbox test NIN/BVN.
 
 | Time | Show | Say |
 |---|---|---|

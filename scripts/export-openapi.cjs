@@ -19,7 +19,7 @@ process.env.SCHEDULER_ENABLED = 'false';
   const doc = buildOpenApi(app);
   doc.servers = [
     { url: 'http://localhost:3000', description: 'Local' },
-    { url: 'https://YOUR-SERVICE.onrender.com', description: 'Deployed (replace with your URL)' },
+    { url: 'https://paysplit-api-x517.onrender.com', description: 'Deployed (replace with your URL)' },
   ];
   const out = join(__dirname, '..', 'docs', 'openapi.json');
   mkdirSync(join(__dirname, '..', 'docs'), { recursive: true });

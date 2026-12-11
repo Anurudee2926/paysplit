@@ -3,7 +3,7 @@
 The full reference is at `/docs` (Swagger UI) and in `docs/openapi.json`. This guide walks through the whole product flow in order. Set these first:
 
 ```bash
-API=http://localhost:3000          # or https://YOUR-SERVICE.onrender.com
+API=http://localhost:3000          # or https://paysplit-api-x517.onrender.com
 ```
 
 > Every money amount is **kobo as a string** (₦1 = `"100"`), and percentages are **basis points** (`"1000"` = 10%). Money-moving requests need an `Idempotency-Key`; `$(uuidgen)` gives you a fresh one.

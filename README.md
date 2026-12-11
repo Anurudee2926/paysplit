@@ -15,7 +15,7 @@ This repository holds the **backend only**: a secure, documented REST API that w
 | Tool-choice write-up | [`docs/TOOL_CHOICES.md`](docs/TOOL_CHOICES.md) |
 | Demo script (3–5 min) | [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
 | Code review notes (what was fixed and why) | [`docs/REVIEW_NOTES.md`](docs/REVIEW_NOTES.md) |
-| Live URL | `https://YOUR-SERVICE.onrender.com` — fill in after deploying (see below) |
+| Live URL | `https://paysplit-api-x517.onrender.com`  |
 
 ---
 
@@ -105,8 +105,8 @@ npm run docs     # build, then write docs/openapi.json and docs/PaySplit.postman
    - *Authentication → Emails → SMTP settings*: enter the ZeptoMail SMTP details so that auth emails come from your domain.
    - *Email templates → Reset password*: include `{{ .Token }}`. The `/auth/password/reset` endpoint uses that 6-digit code.
 3. **Render.** Choose *New → Blueprint*, then pick this repo. `render.yaml` sets up the build, the start command (it runs migrations first), the health check and every environment variable. Paste the secrets when Render asks for them. Never commit them.
-4. **HePaid webhook.** In the HePaid console, go to *Products → Webhooks → Add endpoint*. Use `https://YOUR-SERVICE.onrender.com/webhooks/hepaid` in **Test** mode, and put the `whsec_…` secret it shows you into `HEPAID_WEBHOOK_SECRET`.
-5. **Keep the scheduler awake (free tier).** Render's free tier sleeps after about 15 minutes idle. Create a free job on [cron-job.org](https://cron-job.org) that sends `POST https://YOUR-SERVICE.onrender.com/internal/cron/tick` every 5 minutes with the header `x-cron-secret: <CRON_SECRET>`. That wakes the server and runs due pay cycles and transfer reconciliation. While awake, the in-process scheduler also ticks every minute.
+4. **HePaid webhook.** In the HePaid console, go to *Products → Webhooks → Add endpoint*. Use `https://paysplit-api-x517.onrender.com/webhooks/hepaid` in **Test** mode, and put the `whsec_…` secret it shows you into `HEPAID_WEBHOOK_SECRET`.
+5. **Keep the scheduler awake (free tier).** Render's free tier sleeps after about 15 minutes idle. Create a free job on [cron-job.org](https://cron-job.org) that sends `POST https://paysplit-api-x517.onrender.com/internal/cron/tick` every 5 minutes with the header `x-cron-secret: <CRON_SECRET>`. That wakes the server and runs due pay cycles and transfer reconciliation. While awake, the in-process scheduler also ticks every minute.
 
 A `Dockerfile` is included if you prefer Railway, Fly.io, Koyeb or any other container host.
 

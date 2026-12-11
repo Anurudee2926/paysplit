@@ -1774,7 +1774,7 @@
       "description": "Local"
     },
     {
-      "url": "https://YOUR-SERVICE.onrender.com",
+      "url": "https://paysplit-api-x517.onrender.com",
       "description": "Deployed (replace with your URL)"
     }
   ],
