@@ -1,0 +1,64 @@
+# Render Blueprint: New > Blueprint > pick this repo. Free web service, Node 24.
+# Secrets are marked `sync: false`: Render asks you for them once and stores them encrypted.
+services:
+  - type: web
+    name: paysplit-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    # Free plan has no pre-deploy step, so migrations run right before start (safe to repeat).
+    startCommand: npx prisma migrate deploy && node dist/main
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 24.11.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: JWT_AUDIENCE
+        value: authenticated
+      - key: PII_HASH_SECRET
+        generateValue: true
+      - key: KYC_PROVIDER
+        value: dojah
+      - key: DOJAH_BASE_URL
+        value: https://sandbox.dojah.io
+      - key: DOJAH_APP_ID
+        sync: false
+      - key: DOJAH_SECRET_KEY
+        sync: false
+      - key: HEPAID_SECRET_KEY
+        sync: false
+      - key: HEPAID_BASE_URL
+        value: https://hepaid-be-dev-14573850302.europe-west1.run.app/v1
+      - key: HEPAID_WEBHOOK_SECRET
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.zeptomail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        value: emailapikey
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        value: PaySplit <noreply@talentnation.ai>
+      - key: CORS_ORIGIN
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: SCHEDULER_ENABLED
+        value: "true"
+      - key: ENABLE_PAYIN_SIMULATION
+        value: "false"

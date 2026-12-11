@@ -1,11 +1,4 @@
-import {
-  ArgumentsHost,
-  Catch,
-  ExceptionFilter,
-  HttpException,
-  HttpStatus,
-  Logger,
-} from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Response } from 'express';
 
 const PRISMA_ERRORS: Record<string, { status: number; message: string }> = {
@@ -32,14 +25,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const code = (exception as { code?: string } | null)?.code;
     const mapped = code ? PRISMA_ERRORS[code] : undefined;
     if (mapped) {
-      return res
-        .status(mapped.status)
-        .json({ statusCode: mapped.status, message: mapped.message });
+      return res.status(mapped.status).json({ statusCode: mapped.status, message: mapped.message });
     }
 
     this.logger.error(exception instanceof Error ? exception.stack : String(exception));
-    return res
-      .status(HttpStatus.INTERNAL_SERVER_ERROR)
-      .json({ statusCode: 500, message: 'Internal server error' });
+    return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ statusCode: 500, message: 'Internal server error' });
   }
 }

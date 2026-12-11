@@ -1,0 +1,2234 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "App_root",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "API name and where to find the docs",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "App_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Liveness: the process is up",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "App_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness: the database is reachable",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/audit-logs": {
+      "get": {
+        "operationId": "Audit_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The signed-in user's own security/audit history (newest first)",
+        "tags": [
+          "Audit log"
+        ]
+      }
+    },
+    "/notifications": {
+      "get": {
+        "operationId": "Notifications_list",
+        "parameters": [
+          {
+            "name": "unreadOnly",
+            "required": false,
+            "in": "query",
+            "description": "true = only unread notifications.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List in-app notifications (newest first) with the unread count",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "operationId": "Notifications_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark one notification as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/read-all": {
+      "post": {
+        "operationId": "Notifications_markAllRead",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark all notifications as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/banks": {
+      "get": {
+        "operationId": "Banks_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List Nigerian banks and the codes to use for beneficiaries (cached)",
+        "tags": [
+          "Banks"
+        ]
+      }
+    },
+    "/banks/resolve": {
+      "get": {
+        "operationId": "Banks_resolve",
+        "parameters": [
+          {
+            "name": "bankCode",
+            "required": true,
+            "in": "query",
+            "description": "Bank code from GET /banks, e.g. \"058\".",
+            "schema": {
+              "pattern": "^\\d{3,6}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountNumber",
+            "required": true,
+            "in": "query",
+            "description": "10-digit NUBAN account number.",
+            "schema": {
+              "pattern": "^\\d{10}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Look up the account holder name (name enquiry) before saving a beneficiary",
+        "tags": [
+          "Banks"
+        ]
+      }
+    },
+    "/transactions": {
+      "get": {
+        "operationId": "Ledger_transactions",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAY_IN",
+                "BANK_TRANSFER",
+                "SAVINGS_CREDIT",
+                "TRANSFER_REVERSAL",
+                "ADJUSTMENT"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "FAILED",
+                "PROCESSING",
+                "COMPLETED",
+                "REVERSED"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "ISO date/time, inclusive.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "ISO date/time, inclusive.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Transaction history (every ledger movement), filterable by type, status and date",
+        "tags": [
+          "History & statements"
+        ]
+      }
+    },
+    "/transactions/{id}": {
+      "get": {
+        "operationId": "Ledger_transaction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One transaction with its double-entry lines",
+        "tags": [
+          "History & statements"
+        ]
+      }
+    },
+    "/transactions/{id}/receipt": {
+      "get": {
+        "operationId": "Ledger_receipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "json (default) or html (printable).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "html"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Receipt for a transaction (JSON, or printable HTML with ?format=html)",
+        "tags": [
+          "History & statements"
+        ]
+      }
+    },
+    "/balances": {
+      "get": {
+        "operationId": "Ledger_balances",
+        "parameters": [
+          {
+            "name": "includeProvider",
+            "required": false,
+            "in": "query",
+            "description": "true = also fetch the savings-vault balance from the provider and compare.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Collection balance (available / ledger / pending out), every wallet balance, and a reconciliation check",
+        "tags": [
+          "History & statements"
+        ]
+      }
+    },
+    "/statements": {
+      "get": {
+        "operationId": "Ledger_statement",
+        "parameters": [
+          {
+            "name": "account",
+            "required": true,
+            "in": "query",
+            "description": "\"collection\" or \"wallet:<walletId>\".",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to 30 days ago.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to now.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "json (default) or csv.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Account statement with opening/closing balance and running balance (JSON or CSV)",
+        "tags": [
+          "History & statements"
+        ]
+      }
+    },
+    "/kyc/verify": {
+      "post": {
+        "description": "Runs a liveness check on the selfie, then matches it to the photo on the BVN/NIN record. Returns the attempt with status VERIFIED or REJECTED. The raw ID number is never stored.",
+        "operationId": "Kyc_verify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyKycDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify identity: BVN or NIN + selfie (liveness and face match) — Dojah",
+        "tags": [
+          "KYC"
+        ]
+      }
+    },
+    "/kyc/start": {
+      "post": {
+        "description": "Returns a URL; open it so the user completes BVN/NIN entry and the liveness check on the provider page.",
+        "operationId": "Kyc_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartKycDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start the hosted verification flow (when KYC_PROVIDER=bytid)",
+        "tags": [
+          "KYC"
+        ]
+      }
+    },
+    "/kyc/status": {
+      "get": {
+        "operationId": "Kyc_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Current KYC status, which provider is used, and the latest attempt",
+        "tags": [
+          "KYC"
+        ]
+      }
+    },
+    "/kyc/verifications": {
+      "get": {
+        "operationId": "Kyc_history",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recent verification attempts (audit trail)",
+        "tags": [
+          "KYC"
+        ]
+      }
+    },
+    "/auth/signup": {
+      "post": {
+        "description": "If email confirmation is enabled in Supabase, `session` is null and the user must click the link in the email before signing in.",
+        "operationId": "Auth_signUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create an account",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/signin": {
+      "post": {
+        "operationId": "Auth_signIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign in with email and password; returns access and refresh tokens",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "Auth_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Exchange a refresh token for a new access token (keeps the session alive)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/signout": {
+      "post": {
+        "operationId": "Auth_signOut",
+        "parameters": [
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignOutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign out (revokes the refresh token for this device, or all devices)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/password/forgot": {
+      "post": {
+        "description": "Always returns the same message, so it cannot be used to discover which emails have accounts.",
+        "operationId": "Auth_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Send a password-reset email",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/password/reset": {
+      "post": {
+        "operationId": "Auth_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Set a new password using the code from the reset email",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/password/change": {
+      "post": {
+        "operationId": "Auth_changePassword",
+        "parameters": [
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the password of the signed-in user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/users/me": {
+      "get": {
+        "operationId": "Users_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The signed-in user's profile, including KYC status",
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "Users_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update first name, last name or phone",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/users/me/limits": {
+      "get": {
+        "operationId": "Users_myLimits",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tier limits for this user (depend on KYC) and how much is used today",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/wallets": {
+      "post": {
+        "operationId": "Wallets_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWalletDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a savings wallet (pocket)",
+        "tags": [
+          "Wallets (savings)"
+        ]
+      },
+      "get": {
+        "operationId": "Wallets_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List wallets with their balances (kobo, as strings) and split rule",
+        "tags": [
+          "Wallets (savings)"
+        ]
+      }
+    },
+    "/wallets/{id}": {
+      "get": {
+        "operationId": "Wallets_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One wallet with its balance",
+        "tags": [
+          "Wallets (savings)"
+        ]
+      },
+      "patch": {
+        "operationId": "Wallets_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWalletDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a wallet",
+        "tags": [
+          "Wallets (savings)"
+        ]
+      },
+      "delete": {
+        "operationId": "Wallets_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an EMPTY wallet (its split rule is removed too)",
+        "tags": [
+          "Wallets (savings)"
+        ]
+      }
+    },
+    "/beneficiaries": {
+      "post": {
+        "description": "`verified: true` means the account name came from the bank (name enquiry).",
+        "operationId": "Beneficiaries_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBeneficiaryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a bank account to pay (name is confirmed with the bank)",
+        "tags": [
+          "Beneficiaries"
+        ]
+      },
+      "get": {
+        "operationId": "Beneficiaries_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List beneficiaries with their split rule",
+        "tags": [
+          "Beneficiaries"
+        ]
+      }
+    },
+    "/beneficiaries/{id}": {
+      "get": {
+        "operationId": "Beneficiaries_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One beneficiary, including the total paid to them so far",
+        "tags": [
+          "Beneficiaries"
+        ]
+      },
+      "patch": {
+        "operationId": "Beneficiaries_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBeneficiaryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the nickname (bank details cannot be edited — add a new beneficiary)",
+        "tags": [
+          "Beneficiaries"
+        ]
+      },
+      "delete": {
+        "operationId": "Beneficiaries_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a beneficiary (and its split rule); history is kept",
+        "tags": [
+          "Beneficiaries"
+        ]
+      }
+    },
+    "/split-rules": {
+      "post": {
+        "operationId": "SplitRules_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSplitRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a rule: FIXED kobo or PERCENTAGE (basis points) to one wallet or beneficiary",
+        "tags": [
+          "Split rules"
+        ]
+      },
+      "get": {
+        "operationId": "SplitRules_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List rules in the order they are applied (priority, then age)",
+        "tags": [
+          "Split rules"
+        ]
+      }
+    },
+    "/split-rules/preview": {
+      "post": {
+        "operationId": "SplitRules_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewSplitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview how an amount would be split right now (no money moves)",
+        "tags": [
+          "Split rules"
+        ]
+      }
+    },
+    "/split-rules/{id}": {
+      "get": {
+        "operationId": "SplitRules_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One rule",
+        "tags": [
+          "Split rules"
+        ]
+      },
+      "patch": {
+        "operationId": "SplitRules_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSplitRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change type, value, priority or turn a rule on/off",
+        "tags": [
+          "Split rules"
+        ]
+      },
+      "delete": {
+        "operationId": "SplitRules_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a rule",
+        "tags": [
+          "Split rules"
+        ]
+      }
+    },
+    "/transfers": {
+      "get": {
+        "operationId": "Transfers_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "FAILED",
+                "SUBMITTED",
+                "SUCCEEDED",
+                "REVERSED"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "description": "BANK_TRANSFER (to a beneficiary) or SAVINGS_CREDIT (into a wallet).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BANK_TRANSFER",
+                "SAVINGS_CREDIT"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List money movements made by splits (bank transfers and savings moves)",
+        "tags": [
+          "Transfers"
+        ]
+      }
+    },
+    "/transfers/{id}": {
+      "get": {
+        "operationId": "Transfers_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One transfer with its provider status",
+        "tags": [
+          "Transfers"
+        ]
+      }
+    },
+    "/transfers/{id}/retry": {
+      "post": {
+        "description": "Creates attempt n+1 with a new provider reference, funded from the collection account. Refused if a live attempt already exists, so a beneficiary is never paid twice.",
+        "operationId": "Transfers_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique value per action (e.g. a UUID, 8-128 chars). Re-sending the same key returns the stored response with `Idempotent-Replayed: true`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retry a FAILED or REVERSED transfer as a new attempt",
+        "tags": [
+          "Transfers"
+        ]
+      }
+    },
+    "/splits/run": {
+      "post": {
+        "description": "Splits the available collection balance (or `amount`) by your active rules. The Idempotency-Key makes this run happen at most once. Savings moves settle immediately; bank transfers finish when the bank confirms (see GET /splits/{id}).",
+        "operationId": "Splits_run",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "description": "A unique value per action (e.g. a UUID, 8-128 chars). Re-sending the same key returns the stored response with `Idempotent-Replayed: true`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunSplitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Run the split now (manual trigger)",
+        "tags": [
+          "Splits"
+        ]
+      }
+    },
+    "/splits": {
+      "get": {
+        "operationId": "Splits_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "FAILED",
+                "PROCESSING",
+                "COMPLETED",
+                "PARTIALLY_COMPLETED",
+                "SKIPPED",
+                "BLOCKED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Split history (newest first)",
+        "tags": [
+          "Splits"
+        ]
+      }
+    },
+    "/splits/{id}": {
+      "get": {
+        "operationId": "Splits_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One split run with every item and its transfer attempts",
+        "tags": [
+          "Splits"
+        ]
+      }
+    },
+    "/split-schedule": {
+      "get": {
+        "operationId": "SplitSchedule_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The pay-cycle schedule (defaults shown if never saved)",
+        "tags": [
+          "Splits"
+        ]
+      },
+      "put": {
+        "description": "MONTHLY on dayOfMonth or WEEKLY on dayOfWeek, at `hour` (Lagos time). `autoSplitOnPayIn` also splits each pay-in immediately.",
+        "operationId": "SplitSchedule_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set when the automatic split runs",
+        "tags": [
+          "Splits"
+        ]
+      }
+    },
+    "/collection-account": {
+      "get": {
+        "operationId": "CollectionAccount_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The dedicated account number that receives salary, its status and balance",
+        "tags": [
+          "Collection account"
+        ]
+      },
+      "post": {
+        "description": "Safe to call again: it only finishes the parts that are not active yet.",
+        "operationId": "CollectionAccount_provision",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique value per action (e.g. a UUID, 8-128 chars). Re-sending the same key returns the stored response with `Idempotent-Replayed: true`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionCollectionAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open the collection account (virtual account + savings vault) — requires KYC",
+        "tags": [
+          "Collection account"
+        ]
+      }
+    },
+    "/collection-account/pay-ins": {
+      "get": {
+        "operationId": "CollectionAccount_listPayIns",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Money received into the collection account (newest first)",
+        "tags": [
+          "Collection account"
+        ]
+      }
+    },
+    "/collection-account/test-pay-ins": {
+      "post": {
+        "description": "Returns a `checkoutUrl`. Pay it with the gateway test card; the signed webhook then credits the collection account and the split runs automatically. Only works with a hp_test_ key.",
+        "operationId": "CollectionAccount_createTestPayIn",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique value per action (e.g. a UUID, 8-128 chars). Re-sending the same key returns the stored response with `Idempotent-Replayed: true`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestPayInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "SANDBOX: create a test salary pay-in (hosted checkout)",
+        "tags": [
+          "Collection account"
+        ]
+      }
+    },
+    "/collection-account/test-pay-ins/{reference}/verify": {
+      "post": {
+        "operationId": "CollectionAccount_verifyTestPayIn",
+        "parameters": [
+          {
+            "name": "reference",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "SANDBOX: confirm a test pay-in with the provider (if the webhook has not arrived)",
+        "tags": [
+          "Collection account"
+        ]
+      }
+    },
+    "/collection-account/simulate-pay-in": {
+      "post": {
+        "description": "Disabled unless ENABLE_PAYIN_SIMULATION=true. Provider transfers will need real sandbox balance.",
+        "operationId": "CollectionAccount_simulate",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique value per action (e.g. a UUID, 8-128 chars). Re-sending the same key returns the stored response with `Idempotent-Replayed: true`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestPayInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "DEV ONLY: credit the collection account without the provider",
+        "tags": [
+          "Collection account"
+        ]
+      }
+    },
+    "/webhooks/hepaid": {
+      "post": {
+        "description": "Verifies the signature over the raw body, de-duplicates by event id, then handles pay-ins and transfer outcomes.",
+        "operationId": "HePaidWebhook_receive",
+        "parameters": [
+          {
+            "name": "HePaid-Signature",
+            "in": "header",
+            "description": "t=<unix>,v1=<hex HMAC-SHA256>",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "HePaid webhook receiver (called by HePaid, not by apps)",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "PaySplit API",
+    "description": "PaySplit routes a user's salary into savings wallets and transfers to people, by rules the user defines, every pay cycle.\n\n**Conventions**\n- Money is always a whole number of **kobo** sent as a **string** (₦1 = \"100\"). Percentages are **basis points** (1000 = 10%).\n- Authenticate with `Authorization: Bearer <accessToken>` from `POST /auth/signin`.\n- Endpoints that move money require an `Idempotency-Key` header; re-sending the same key returns the first result.\n- Errors look like `{ \"statusCode\": 400, \"message\": \"…\" }` (`message` may be a list for validation errors).\n- Typical flow: sign up → sign in → `POST /kyc/verify` → `POST /collection-account` → wallets / beneficiaries / split rules → salary arrives (or `POST /collection-account/test-pay-ins` in the sandbox) → split runs → history, balances, receipts.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local"
+    },
+    {
+      "url": "https://YOUR-SERVICE.onrender.com",
+      "description": "Deployed (replace with your URL)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "VerifyKycDto": {
+        "type": "object",
+        "properties": {
+          "idType": {
+            "enum": [
+              "BVN",
+              "NIN"
+            ],
+            "type": "string",
+            "example": "NIN"
+          },
+          "idNumber": {
+            "type": "string",
+            "description": "The 11-digit BVN or NIN. Never stored — only a masked copy and a keyed hash are kept.",
+            "pattern": "^\\d{11}$"
+          },
+          "selfieImage": {
+            "type": "string",
+            "description": "A clear selfie, Base64-encoded JPEG/PNG (a \"data:image/…;base64,\" prefix is allowed).\nMax ~3 MB.",
+            "maxLength": 4000000,
+            "pattern": "^[A-Za-z0-9+/]{100,}={0,2}$"
+          }
+        },
+        "required": [
+          "idType",
+          "idNumber",
+          "selfieImage"
+        ]
+      },
+      "StartKycDto": {
+        "type": "object",
+        "properties": {
+          "idType": {
+            "enum": [
+              "BVN",
+              "NIN"
+            ],
+            "type": "string",
+            "example": "NIN"
+          }
+        },
+        "required": [
+          "idType"
+        ]
+      },
+      "SignUpDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ada@example.com",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "description": "8-72 characters, at least one letter and one number."
+          },
+          "firstName": {
+            "type": "string",
+            "example": "Ada",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Obi",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "redirectTo": {
+            "type": "string",
+            "description": "Where the confirmation link should send the user (your app URL).",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "firstName",
+          "lastName"
+        ]
+      },
+      "SignInDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "SignOutDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "description": "\"local\" = this device only (default); \"global\" = every device.",
+            "enum": [
+              "local",
+              "global"
+            ]
+          }
+        }
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "redirectTo": {
+            "type": "string",
+            "description": "Page in your app that the reset link should open.",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "token": {
+            "type": "string",
+            "description": "The 6-digit code from the password-reset email.",
+            "pattern": "^\\d{6,10}$"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "token",
+          "newPassword"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "newPassword"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "phone": {
+            "type": "string",
+            "description": "Nigerian mobile number, e.g. \"08031234567\" or \"+2348031234567\".",
+            "pattern": "^(\\+234|0)[789][01]\\d{8}$"
+          }
+        }
+      },
+      "CreateWalletDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "A savings pocket name, e.g. \"Rent\" or \"Emergency fund\".",
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "currency": {
+            "type": "string",
+            "description": "Only NGN is supported today.",
+            "enum": [
+              "NGN"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateWalletDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CreateBeneficiaryDto": {
+        "type": "object",
+        "properties": {
+          "accountNumber": {
+            "type": "string",
+            "description": "10-digit NUBAN account number.",
+            "pattern": "^\\d{10}$"
+          },
+          "bankCode": {
+            "type": "string",
+            "description": "Bank code from GET /banks, e.g. \"058\".",
+            "pattern": "^\\d{3,6}$"
+          },
+          "accountName": {
+            "type": "string",
+            "description": "Optional. The server looks the real name up at the bank (name enquiry) and\nuses that. This value is only used if the lookup is unavailable.",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "bankName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "nickname": {
+            "type": "string",
+            "description": "Friendly label, e.g. \"Mum\".",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "accountNumber",
+          "bankCode"
+        ]
+      },
+      "UpdateBeneficiaryDto": {
+        "type": "object",
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "nickname"
+        ]
+      },
+      "CreateSplitRuleDto": {
+        "type": "object",
+        "properties": {
+          "walletId": {
+            "type": "string",
+            "description": "Send to this savings wallet… (exactly one of walletId / beneficiaryId)",
+            "format": "uuid"
+          },
+          "beneficiaryId": {
+            "type": "string",
+            "description": "…or to this beneficiary.",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "description": "FIXED = an amount in kobo; PERCENTAGE = basis points of the amount being split.",
+            "enum": [
+              "FIXED",
+              "PERCENTAGE"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "description": "FIXED: kobo as a string (\"10000000\" = ₦100,000). PERCENTAGE: basis points (\"1000\" = 10%, max \"10000\")."
+          },
+          "priority": {
+            "type": "number",
+            "description": "1 = paid first, 10 = paid last.",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "type",
+          "value",
+          "priority"
+        ]
+      },
+      "PreviewSplitDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Amount to split, in kobo as a string (e.g. \"60000000\" for ₦600,000)."
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "UpdateSplitRuleDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "FIXED",
+              "PERCENTAGE"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "false = keep the rule but skip it when splitting."
+          }
+        }
+      },
+      "RunSplitDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Optional amount to split, in kobo (string). Leave out to split everything\ncurrently available in the collection account.",
+            "pattern": "^[1-9]\\d{0,17}$"
+          }
+        }
+      },
+      "UpdateScheduleDto": {
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "type": "string",
+            "description": "MONTHLY (uses dayOfMonth) or WEEKLY (uses dayOfWeek).",
+            "enum": [
+              "MONTHLY",
+              "WEEKLY"
+            ]
+          },
+          "dayOfMonth": {
+            "type": "number",
+            "description": "1-31. Days past the end of a month run on its last day.",
+            "minimum": 1,
+            "maximum": 31
+          },
+          "dayOfWeek": {
+            "type": "number",
+            "description": "0 = Sunday … 6 = Saturday.",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "hour": {
+            "type": "number",
+            "description": "Hour of day in Lagos time (0-23).",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "autoSplitOnPayIn": {
+            "type": "boolean",
+            "description": "Split automatically the moment salary lands (default true)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Turn the pay-cycle schedule on or off."
+          }
+        }
+      },
+      "ProvisionCollectionAccountDto": {
+        "type": "object",
+        "properties": {
+          "idType": {
+            "description": "Must be the same identity type you verified with.",
+            "enum": [
+              "BVN",
+              "NIN"
+            ],
+            "type": "string",
+            "example": "NIN"
+          },
+          "idNumber": {
+            "type": "string",
+            "description": "The same 11-digit BVN/NIN you verified with. Banks need it to open the\ndedicated account. It is passed to the provider and NOT stored.",
+            "pattern": "^\\d{11}$"
+          }
+        },
+        "required": [
+          "idType",
+          "idNumber"
+        ]
+      },
+      "TestPayInDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Amount in kobo (string), between \"100\" and \"1000000000\".",
+            "pattern": "^[1-9]\\d{2,9}$"
+          },
+          "callbackUrl": {
+            "type": "string",
+            "description": "Where the hosted checkout sends the browser afterwards (optional).",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      }
+    }
+  }
+}

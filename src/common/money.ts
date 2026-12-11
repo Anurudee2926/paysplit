@@ -1,39 +1,66 @@
-/** All money is whole kobo (1 NGN = 100 kobo). Never use floats. */
-export type Kobo = number;
+/**
+ * Money helpers.
+ *
+ * All money in PaySplit is a whole number of KOBO held in a `bigint`
+ * (₦1 = 100 kobo). Floats are never used, because 0.1 + 0.2 !== 0.3 in
+ * floating point and money must add up exactly.
+ */
+export type Kobo = bigint;
 
-export function assertKobo(value: number): void {
-  if (!Number.isSafeInteger(value) || value < 0) {
-    throw new Error(`Invalid amount in kobo: ${value}`);
+/** 10000 basis points = 100%. */
+export const BASIS_POINTS_100_PERCENT = 10_000n;
+
+/** Throws unless `value` is a non-negative bigint. */
+export function assertKobo(value: bigint): void {
+  if (typeof value !== 'bigint' || value < 0n) {
+    throw new RangeError(`Invalid amount in kobo: ${String(value)}`);
   }
 }
 
-export function nairaToKobo(naira: number | string): Kobo {
+/** "600000" or "10.50" (naira, as text) -> kobo. Rejects more than 2 decimals. */
+export function nairaToKobo(naira: string | number): Kobo {
   const str = String(naira).trim();
   if (!/^\d+(\.\d{1,2})?$/.test(str)) {
-    throw new Error(`Invalid naira amount: ${str}`);
+    throw new RangeError(`Invalid naira amount: ${str}`);
   }
   const [whole, frac = ''] = str.split('.');
-  const kobo = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
-  assertKobo(kobo);
-  return kobo;
+  return BigInt(whole) * 100n + BigInt(frac.padEnd(2, '0'));
 }
 
+/** kobo -> "600000.00" (naira, as text). */
 export function koboToNaira(kobo: Kobo): string {
   assertKobo(kobo);
-  const whole = Math.floor(kobo / 100);
-  const frac = String(kobo % 100).padStart(2, '0');
+  const whole = kobo / 100n;
+  const frac = (kobo % 100n).toString().padStart(2, '0');
   return `${whole}.${frac}`;
 }
 
-/** Percentage of an amount. basisPoints: 10% = 1000. Always rounds DOWN. */
-export function percentOf(amount: Kobo, basisPoints: number): Kobo {
-  assertKobo(amount);
-  if (!Number.isInteger(basisPoints) || basisPoints < 0 || basisPoints > 10000) {
-    throw new Error(`Invalid basis points: ${basisPoints}`);
-  }
-  const product = amount * basisPoints;
-  if (!Number.isSafeInteger(product)) {
-    throw new Error('Amount too large to calculate safely');
-  }
-  return Math.floor(product / 10000);
+/** kobo -> "₦600,000.00" for emails and receipts. */
+export function formatNaira(kobo: Kobo): string {
+  const negative = kobo < 0n;
+  const abs = negative ? -kobo : kobo;
+  const [whole, frac] = koboToNaira(abs).split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${negative ? '-' : ''}₦${grouped}.${frac}`;
 }
+
+/**
+ * `basisPoints` of `amount`, always rounded DOWN (1000 bp = 10%).
+ * Rounding down means a split can never hand out more than it received;
+ * the leftover kobo simply stays in the collection account.
+ */
+export function percentOf(amount: Kobo, basisPoints: bigint): Kobo {
+  assertKobo(amount);
+  if (basisPoints < 0n || basisPoints > BASIS_POINTS_100_PERCENT) {
+    throw new RangeError(`Invalid basis points: ${basisPoints}`);
+  }
+  return (amount * basisPoints) / BASIS_POINTS_100_PERCENT;
+}
+
+/** Parses a kobo string from user input ("60000000") into a bigint. */
+export function parseKobo(value: string): Kobo {
+  if (!/^\d{1,18}$/.test(value)) throw new RangeError(`Invalid kobo amount: ${value}`);
+  return BigInt(value);
+}
+
+export const minBigInt = (a: bigint, b: bigint): bigint => (a < b ? a : b);

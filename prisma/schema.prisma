@@ -1,3 +1,14 @@
+// =============================================================================
+// PaySplit database schema (PostgreSQL, Prisma 7)
+//
+// Money rules used everywhere in this file:
+//   * Every amount is a whole number of KOBO stored as BigInt (₦1 = 100 kobo).
+//     No floats, ever, so rounding errors cannot appear.
+//   * Percentages are BASIS POINTS (1000 = 10%, 10000 = 100%).
+//   * Balances are never stored. They are always DERIVED from the double-entry
+//     ledger (LedgerTransaction + LedgerEntry), so they cannot drift.
+// =============================================================================
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -7,34 +18,104 @@ datasource db {
   provider = "postgresql"
 }
 
+// -----------------------------------------------------------------------------
+// People and identity
+// -----------------------------------------------------------------------------
+
+/// A PaySplit user. `id` is the user id from the sign-in provider (Supabase Auth).
 model User {
-  id              String              @id @default(uuid())
-  email           String              @unique
-  firstName       String
-  lastName        String
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
-  kycStatus       KycStatus           @default(PENDING)
-  allocationRules AllocationRule[]
-  beneficiaries   Beneficiary[]
-  transactions    LedgerTransaction[]
-  salaryAccount   SalaryAccount?
-  wallets         Wallet[]
+  id        String   @id @default(uuid())
+  email     String   @unique
+  firstName String
+  lastName  String
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Summary KYC state. Disbursement is blocked unless this is VERIFIED.
+  kycStatus            KycStatus     @default(PENDING)
+  /// Which identity was verified (BVN or NIN). The raw number is NEVER stored.
+  identityType         IdentityType?
+  /// e.g. "123*****901" — safe to show back to the user.
+  identityNumberMasked String?
+  /// HMAC-SHA256 of the verified number (keyed with PII_HASH_SECRET), so we can
+  /// later check "is this the same number?" without keeping the number itself.
+  identityNumberHash   String?
+  kycCompletedAt       DateTime?
+
+  allocationRules    AllocationRule[]
+  beneficiaries      Beneficiary[]
+  transactions       LedgerTransaction[]
+  salaryAccount      SalaryAccount?
+  wallets            Wallet[]
   idempotencyRecords IdempotencyRecord[]
+  kycVerifications   KycVerification[]
+  splitSchedule      SplitSchedule?
+  payIns             PayIn[]
+  splitRuns          SplitRun[]
+  transfers          Transfer[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
 }
 
+/// One identity-verification attempt (kept for the audit trail).
+model KycVerification {
+  id                String         @id @default(uuid())
+  userId            String
+  provider          String
+  identityType      IdentityType
+  identityNumberMasked String?
+  status            KycCheckStatus @default(PENDING)
+  identityStatus    KycCheckStatus @default(PENDING)
+  livenessStatus    KycCheckStatus @default(PENDING)
+  /// Liveness probability / face-match confidence returned by the provider (0-100).
+  livenessScore     Float?
+  faceMatchScore    Float?
+  providerReference String?        @unique
+  providerRequestId String?        @unique
+  providerUrl       String?
+  failureReason     String?
+  createdAt         DateTime       @default(now())
+  completedAt       DateTime?
+  user              User           @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+// -----------------------------------------------------------------------------
+// Where money comes from and where it goes
+// -----------------------------------------------------------------------------
+
+/// The user's dedicated COLLECTION account (salary lands here). Backed by a
+/// HePaid virtual account. Savings moves go into the user's HePaid "savings
+/// vault" wallet, whose reference is also kept here.
 model SalaryAccount {
   id                   String        @id @default(uuid())
   userId               String        @unique
-  virtualAccountNumber String?       @unique
-  bankName             String?
+  provider             String        @default("hepaid")
+  /// Our reference for the virtual account at the provider (unique per product).
+  providerReference    String?       @unique
   providerAccountId    String?
+  virtualAccountNumber String?       @unique
+  accountName          String?
+  bankName             String?
+  bankCode             String?
   currency             String        @default("NGN")
   status               AccountStatus @default(PENDING)
+  failureReason        String?
+  /// HePaid wallet that physically holds the user's savings pockets.
+  savingsVaultReference String?      @unique
+  savingsVaultId        String?
+  savingsVaultStatus    AccountStatus @default(PENDING)
+  savingsVaultFailureReason String?
   createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @default(now()) @updatedAt
   user                 User          @relation(fields: [userId], references: [id])
+  payIns               PayIn[]
 }
 
+/// A savings pocket (e.g. "Rent", "Emergency fund"). Its balance is derived
+/// from the ledger. Soft-deleted so history stays readable.
 model Wallet {
   id              String           @id @default(uuid())
   userId          String
@@ -42,26 +123,38 @@ model Wallet {
   currency        String           @default("NGN")
   status          AccountStatus    @default(ACTIVE)
   createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @default(now()) @updatedAt
+  deletedAt       DateTime?
   allocationRules AllocationRule[]
   user            User             @relation(fields: [userId], references: [id])
+  transfers       Transfer[]
 
   @@index([userId])
 }
 
+/// A person/bank account the user sends money to (e.g. "Mum").
 model Beneficiary {
   id              String           @id @default(uuid())
   userId          String
+  nickname        String?
   accountName     String
   accountNumber   String
   bankCode        String
   bankName        String?
+  /// true when the account name was confirmed with the bank (name enquiry).
+  verified        Boolean          @default(false)
   createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @default(now()) @updatedAt
+  deletedAt       DateTime?
   allocationRules AllocationRule[]
   user            User             @relation(fields: [userId], references: [id])
+  transfers       Transfer[]
 
   @@index([userId])
 }
 
+/// A split rule: "send X (fixed kobo) or Y% (basis points) to this destination".
+/// Exactly one of walletId / beneficiaryId is set (enforced by a CHECK constraint).
 model AllocationRule {
   id            String         @id @default(uuid())
   userId        String
@@ -80,16 +173,162 @@ model AllocationRule {
   @@index([userId])
 }
 
+/// When the automatic split runs.
+model SplitSchedule {
+  id               String         @id @default(uuid())
+  userId           String         @unique
+  frequency        SplitFrequency @default(MONTHLY)
+  /// MONTHLY: 1-31 (clamped to the month's last day). WEEKLY: null.
+  dayOfMonth       Int?
+  /// WEEKLY: 0 (Sunday) - 6 (Saturday). MONTHLY: null.
+  dayOfWeek        Int?
+  /// Hour of day in Africa/Lagos time (0-23).
+  hour             Int            @default(9)
+  /// Split immediately each time salary lands in the collection account.
+  autoSplitOnPayIn Boolean        @default(true)
+  enabled          Boolean        @default(true)
+  nextRunAt        DateTime?
+  lastRunAt        DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  user             User           @relation(fields: [userId], references: [id])
+
+  @@index([enabled, nextRunAt])
+}
+
+// -----------------------------------------------------------------------------
+// Money movements
+// -----------------------------------------------------------------------------
+
+/// Money that arrived in a collection account.
+model PayIn {
+  id                    String      @id @default(uuid())
+  userId                String
+  salaryAccountId       String
+  source                PayInSource
+  provider              String      @default("hepaid")
+  /// Provider transaction reference — unique, so a pay-in is never counted twice.
+  providerReference     String      @unique
+  providerTransactionId String?
+  grossAmount           BigInt
+  fee                   BigInt      @default(0)
+  /// What actually landed for the user (gross minus any fee we bear).
+  amount                BigInt
+  currency              String      @default("NGN")
+  senderName            String?
+  senderAccountNumber   String?
+  senderBankCode        String?
+  ledgerTransactionId   String?     @unique
+  receivedAt            DateTime    @default(now())
+  createdAt             DateTime    @default(now())
+  user                  User        @relation(fields: [userId], references: [id])
+  salaryAccount         SalaryAccount @relation(fields: [salaryAccountId], references: [id])
+  splitRuns             SplitRun[]
+
+  @@index([userId, receivedAt])
+}
+
+/// One execution of the split engine. (userId, cycleKey) is UNIQUE, which is
+/// what guarantees a pay cycle / pay-in / manual request is never split twice.
+model SplitRun {
+  id             String         @id @default(uuid())
+  userId         String
+  trigger        SplitTrigger
+  /// e.g. "payin:<payInId>", "schedule:2026-12-25", "manual:<idempotency key>"
+  cycleKey       String
+  payInId        String?
+  /// The amount that was split (the "salary" for percentage maths).
+  amount         BigInt         @default(0)
+  totalAllocated BigInt         @default(0)
+  remaining      BigInt         @default(0)
+  status         SplitRunStatus @default(PENDING)
+  statusReason   String?
+  createdAt      DateTime       @default(now())
+  completedAt    DateTime?
+  user           User           @relation(fields: [userId], references: [id])
+  payIn          PayIn?         @relation(fields: [payInId], references: [id])
+  items          SplitItem[]
+
+  @@unique([userId, cycleKey])
+  @@index([userId, createdAt])
+}
+
+/// One rule's outcome inside a split run (a snapshot: later rule edits do not change history).
+model SplitItem {
+  id              String          @id @default(uuid())
+  splitRunId      String
+  ruleId          String?
+  destinationType DestinationType
+  walletId        String?
+  beneficiaryId   String?
+  destinationName String
+  ruleType        AllocationType
+  ruleValue       BigInt
+  priority        Int
+  requested       BigInt
+  allocated       BigInt
+  status          SplitItemStatus
+  createdAt       DateTime        @default(now())
+  splitRun        SplitRun        @relation(fields: [splitRunId], references: [id])
+  transfers       Transfer[]
+
+  @@index([splitRunId])
+}
+
+/// A provider money movement: a bank transfer to a beneficiary, or a credit
+/// into the user's savings vault. `reference` doubles as the provider
+/// Idempotency-Key, so retrying the same attempt can never pay twice.
+model Transfer {
+  id                  String         @id @default(uuid())
+  userId              String
+  splitItemId         String
+  attempt             Int            @default(1)
+  kind                TransferKind
+  walletId            String?
+  beneficiaryId       String?
+  amount              BigInt
+  fee                 BigInt?
+  currency            String         @default("NGN")
+  reference           String         @unique
+  providerId          String?
+  status              TransferStatus @default(PENDING)
+  failureReason       String?
+  recipientName       String?
+  recipientAccount    String?
+  recipientBankCode   String?
+  recipientBankName   String?
+  ledgerTransactionId String         @unique
+  submittedAt         DateTime?
+  completedAt         DateTime?
+  lastCheckedAt       DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  user                User           @relation(fields: [userId], references: [id])
+  splitItem           SplitItem      @relation(fields: [splitItemId], references: [id])
+  wallet              Wallet?        @relation(fields: [walletId], references: [id])
+  beneficiary         Beneficiary?   @relation(fields: [beneficiaryId], references: [id])
+
+  @@unique([splitItemId, attempt])
+  @@index([userId, createdAt])
+  @@index([status, updatedAt])
+}
+
+/// Double-entry ledger header. Debits always equal credits across its entries.
 model LedgerTransaction {
-  id        String            @id @default(uuid())
-  userId    String
-  reference String            @unique
-  status    TransactionStatus @default(PENDING)
-  createdAt DateTime          @default(now())
-  entries   LedgerEntry[]
-  user      User              @relation(fields: [userId], references: [id])
+  id          String                @id @default(uuid())
+  userId      String
+  reference   String                @unique
+  type        LedgerTransactionType @default(ADJUSTMENT)
+  description String?
+  status      TransactionStatus     @default(PENDING)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @default(now()) @updatedAt
+  completedAt DateTime?
+  entries     LedgerEntry[]
+  user        User                  @relation(fields: [userId], references: [id])
 
   @@index([userId])
+  @@index([userId, createdAt])
 }
 
 model LedgerEntry {
@@ -104,7 +343,84 @@ model LedgerEntry {
   transaction   LedgerTransaction @relation(fields: [transactionId], references: [id])
 
   @@index([accountType, accountId])
+  @@index([transactionId])
 }
+
+// -----------------------------------------------------------------------------
+// Reliability, notifications and audit
+// -----------------------------------------------------------------------------
+
+/// Stored responses for requests sent with an Idempotency-Key header.
+model IdempotencyRecord {
+  id             String            @id @default(uuid())
+  userId         String
+  key            String
+  requestHash    String
+  status         IdempotencyStatus @default(PROCESSING)
+  response       Json?
+  responseStatus Int?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  expiresAt      DateTime
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, key])
+  @@index([expiresAt])
+}
+
+/// Every webhook we receive. (provider, eventId) is UNIQUE so retries are de-duplicated.
+model WebhookEvent {
+  id          String        @id @default(uuid())
+  provider    String
+  eventId     String
+  eventType   String
+  payload     Json
+  status      WebhookStatus @default(RECEIVED)
+  error       String?
+  attempts    Int           @default(0)
+  createdAt   DateTime      @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, eventId])
+}
+
+model Notification {
+  id          String      @id @default(uuid())
+  userId      String
+  type        String
+  title       String
+  body        String
+  data        Json?
+  readAt      DateTime?
+  emailStatus EmailStatus @default(PENDING)
+  emailError  String?
+  createdAt   DateTime    @default(now())
+  user        User        @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+/// Append-only record of sensitive actions (who did what, when, from where).
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([action])
+}
+
+// -----------------------------------------------------------------------------
+// Enums
+// -----------------------------------------------------------------------------
 
 enum KycStatus {
   PENDING
@@ -112,15 +428,19 @@ enum KycStatus {
   VERIFIED
   REJECTED
 }
-  identityType         IdentityType?
-  identityStatus       KycCheckStatus @default(PENDING)
-  livenessStatus       KycCheckStatus @default(PENDING)
-  kycProvider          String?
-  kycProviderRequestId String?        @unique
-  kycProviderReference String?        @unique
-  kycProviderUrl       String?
-  identityNumberMasked String?
-  kycCompletedAt       DateTime?
+
+enum IdentityType {
+  BVN
+  NIN
+}
+
+enum KycCheckStatus {
+  PENDING
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+  FAILED
+}
 
 enum AccountStatus {
   PENDING
@@ -131,6 +451,67 @@ enum AccountStatus {
 enum AllocationType {
   FIXED
   PERCENTAGE
+}
+
+enum SplitFrequency {
+  MONTHLY
+  WEEKLY
+}
+
+enum PayInSource {
+  VIRTUAL_ACCOUNT
+  TEST_CHECKOUT
+  SIMULATED
+}
+
+enum SplitTrigger {
+  PAY_IN
+  SCHEDULED
+  MANUAL
+}
+
+enum SplitRunStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  PARTIALLY_COMPLETED
+  FAILED
+  SKIPPED
+  BLOCKED
+}
+
+enum DestinationType {
+  WALLET
+  BENEFICIARY
+}
+
+enum SplitItemStatus {
+  ALLOCATED
+  SKIPPED_INSUFFICIENT_FUNDS
+  SKIPPED_ZERO_AMOUNT
+  SKIPPED_BELOW_MINIMUM
+  SKIPPED_LIMIT
+}
+
+enum TransferKind {
+  BANK_TRANSFER
+  SAVINGS_CREDIT
+}
+
+enum TransferStatus {
+  PENDING
+  SUBMITTED
+  SUCCEEDED
+  FAILED
+  REVERSED
+}
+
+enum LedgerTransactionType {
+  PAY_IN
+  SAVINGS_CREDIT
+  BANK_TRANSFER
+  TRANSFER_REVERSAL
+  ADJUSTMENT
 }
 
 enum TransactionStatus {
@@ -152,31 +533,16 @@ enum IdempotencyStatus {
   FAILED
 }
 
-model IdempotencyRecord {
-  id          String            @id @default(uuid())
-  userId      String
-  key         String
-  requestHash String
-  status      IdempotencyStatus @default(PROCESSING)
-  response    Json?
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  expiresAt   DateTime
-
-  user User @relation(fields: [userId], references: [id])
-
-  @@unique([userId, key])
-  @@index([expiresAt])
-}
-enum IdentityType {
-  BVN
-  NIN
-}
-
-enum KycCheckStatus {
-  PENDING
-  IN_REVIEW
-  VERIFIED
-  REJECTED
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
   FAILED
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
 }

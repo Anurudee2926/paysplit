@@ -22,7 +22,9 @@ describe('TokenVerifierService (HS256)', () => {
     expect((await service().verify(signHs({ sub: 'u1', exp: future() }))).sub).toBe('u1');
   });
   it('rejects a wrong signature', async () => {
-    await expect(service().verify(signHs({ sub: 'u1', exp: future() }, 'other'))).rejects.toThrow(UnauthorizedException);
+    await expect(service().verify(signHs({ sub: 'u1', exp: future() }, 'other'))).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
   it('rejects expired tokens and tokens with no exp', async () => {
     await expect(service().verify(signHs({ sub: 'u1', exp: 1 }))).rejects.toThrow('expired');
@@ -31,7 +33,9 @@ describe('TokenVerifierService (HS256)', () => {
   it('rejects alg=none, unknown algorithms and malformed tokens', async () => {
     const none = `${b64({ alg: 'none' })}.${b64({ sub: 'u1', exp: future() })}.`;
     await expect(service().verify(none)).rejects.toThrow(UnauthorizedException);
-    await expect(service().verify(signHs({ sub: 'u1', exp: future() }, SECRET, { alg: 'HS512' }))).rejects.toThrow('algorithm');
+    await expect(service().verify(signHs({ sub: 'u1', exp: future() }, SECRET, { alg: 'HS512' }))).rejects.toThrow(
+      'algorithm',
+    );
     await expect(service().verify('abc')).rejects.toThrow('Malformed');
     await expect(service().verify(signHs({ exp: future() }))).rejects.toThrow('subject');
   });
@@ -41,7 +45,9 @@ describe('TokenVerifierService (HS256)', () => {
   it('enforces issuer and audience when configured', async () => {
     const s = service({ JWT_SECRET: SECRET, JWT_ISSUER: 'idp', JWT_AUDIENCE: 'authenticated' });
     expect((await s.verify(signHs({ sub: 'u', exp: future(), iss: 'idp', aud: 'authenticated' }))).sub).toBe('u');
-    await expect(s.verify(signHs({ sub: 'u', exp: future(), iss: 'evil', aud: 'authenticated' }))).rejects.toThrow('issuer');
+    await expect(s.verify(signHs({ sub: 'u', exp: future(), iss: 'evil', aud: 'authenticated' }))).rejects.toThrow(
+      'issuer',
+    );
     await expect(s.verify(signHs({ sub: 'u', exp: future(), iss: 'idp', aud: 'other' }))).rejects.toThrow('audience');
   });
 });
@@ -50,7 +56,12 @@ describe('TokenVerifierService (asymmetric, Supabase-style JWKS)', () => {
   const SUPABASE = 'https://abc.supabase.co';
   const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
-  const jwk = (pub: KeyObject, kid: string, alg: string) => ({ ...pub.export({ format: 'jwk' }), kid, alg, use: 'sig' });
+  const jwk = (pub: KeyObject, kid: string, alg: string) => ({
+    ...pub.export({ format: 'jwk' }),
+    kid,
+    alg,
+    use: 'sig',
+  });
   let fetchMock: jest.SpyInstance;
 
   function signEs(payload: object, kid = 'ec-1', priv = ec.privateKey) {
@@ -63,7 +74,11 @@ describe('TokenVerifierService (asymmetric, Supabase-style JWKS)', () => {
     return `${body}.${createSign('sha256').update(body).sign(rsa.privateKey).toString('base64url')}`;
   }
   const claims = (extra: object = {}) => ({
-    sub: 'user-1', exp: future(), iss: `${SUPABASE}/auth/v1`, aud: 'authenticated', ...extra,
+    sub: 'user-1',
+    exp: future(),
+    iss: `${SUPABASE}/auth/v1`,
+    aud: 'authenticated',
+    ...extra,
   });
   const asymService = () => service({ SUPABASE_URL: `${SUPABASE}/`, JWT_AUDIENCE: 'authenticated' });
 
@@ -102,7 +117,9 @@ describe('TokenVerifierService (asymmetric, Supabase-style JWKS)', () => {
     await expect(service({ JWT_SECRET: SECRET }).verify(signEs(claims()))).rejects.toThrow(UnauthorizedException);
   });
   it('fails closed (401) when the JWKS endpoint is down', async () => {
-    fetchMock.mockImplementation((async () => { throw new Error('network down'); }) as never);
+    fetchMock.mockImplementation((async () => {
+      throw new Error('network down');
+    }) as never);
     await expect(asymService().verify(signEs(claims()))).rejects.toThrow('Unknown signing key');
   });
   it('cannot be tricked into HMAC-verifying with the public key (algorithm confusion)', async () => {

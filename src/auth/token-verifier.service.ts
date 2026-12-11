@@ -1,12 +1,6 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  createHmac,
-  createPublicKey,
-  KeyObject,
-  timingSafeEqual,
-  verify as cryptoVerify,
-} from 'node:crypto';
+import { createHmac, createPublicKey, KeyObject, timingSafeEqual, verify as cryptoVerify } from 'node:crypto';
 
 export interface TokenClaims {
   sub: string;

@@ -1,27 +1,13 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Logger,
-  Post,
-  RawBodyRequest,
-  Req,
-} from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { Body, Controller, Get, Headers, HttpCode, Logger, Post, Req, UnauthorizedException } from '@nestjs/common';
+import type { RawBodyRequest } from '@nestjs/common';
+import { ApiBearerAuth, ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
-
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { AuthUser } from '../auth/current-user.decorator';
 import { Public } from '../auth/public.decorator';
-
+import { StartKycDto, VerifyKycDto } from './dto/start-kyc.dto';
 import { KycService } from './kyc.service';
-import { StartKycDto } from './dto/start-kyc.dto';
 
 @ApiTags('KYC')
 @ApiBearerAuth()
@@ -29,27 +15,43 @@ import { StartKycDto } from './dto/start-kyc.dto';
 export class KycController {
   constructor(private readonly kyc: KycService) {}
 
-  @Post('start')
+  @Post('verify')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60 * 60 * 1000 } })
   @ApiOperation({
-    summary: 'Start BVN or NIN identity verification',
+    summary: 'Verify identity: BVN or NIN + selfie (liveness and face match) — Dojah',
+    description:
+      'Runs a liveness check on the selfie, then matches it to the photo on the BVN/NIN record. Returns the attempt with status VERIFIED or REJECTED. The raw ID number is never stored.',
   })
-  start(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: StartKycDto,
-  ) {
-    return this.kyc.start(user.id, dto.idType);
+  verify(@CurrentUser() user: AuthUser, @Body() dto: VerifyKycDto) {
+    return this.kyc.verifyWithSelfie(user.id, dto.idType, dto.idNumber, dto.selfieImage);
+  }
+
+  @Post('start')
+  @Throttle({ default: { limit: 5, ttl: 60 * 60 * 1000 } })
+  @ApiOperation({
+    summary: 'Start the hosted verification flow (when KYC_PROVIDER=bytid)',
+    description:
+      'Returns a URL; open it so the user completes BVN/NIN entry and the liveness check on the provider page.',
+  })
+  start(@CurrentUser() user: AuthUser, @Body() dto: StartKycDto) {
+    return this.kyc.startHosted(user.id, dto.idType);
   }
 
   @Get('status')
-  @ApiOperation({
-    summary: 'Get current KYC and liveness status',
-  })
+  @ApiOperation({ summary: 'Current KYC status, which provider is used, and the latest attempt' })
   status(@CurrentUser() user: AuthUser) {
     return this.kyc.status(user.id);
   }
+
+  @Get('verifications')
+  @ApiOperation({ summary: 'Recent verification attempts (audit trail)' })
+  history(@CurrentUser() user: AuthUser) {
+    return this.kyc.history(user.id);
+  }
 }
 
-@ApiTags('KYC Webhooks')
+@ApiTags('Webhooks')
 @Controller('webhooks')
 export class KycWebhookController {
   private readonly logger = new Logger(KycWebhookController.name);
@@ -57,43 +59,24 @@ export class KycWebhookController {
   constructor(private readonly kyc: KycService) {}
 
   @Public()
+  @SkipThrottle()
   @Post('bytid')
+  @HttpCode(200)
+  @ApiExcludeEndpoint()
   webhook(
     @Req() request: RawBodyRequest<Request>,
     @Headers('bytid-signature') signature: string | undefined,
-    @Body() body: {
-      type?: string;
-      data?: {
-        reference?: string;
-      };
-    },
+    @Body() body: { type?: string; data?: { reference?: string } },
   ) {
-    const valid = this.kyc.verifyWebhookSignature(
-      request.rawBody,
-      signature,
-    );
-
-    if (!valid) {
-      throw new BadRequestException(
-        'Invalid webhook signature',
-      );
+    if (!this.kyc.verifyBytidSignature(request.rawBody, signature)) {
+      throw new UnauthorizedException('Invalid webhook signature');
     }
-
-    if (
-      body.type === 'kyc.completed' &&
-      typeof body.data?.reference === 'string'
-    ) {
-      // Acknowledge quickly. Fetch the authoritative result server-side.
-      void this.kyc
-        .processWebhook(body.data.reference)
-        .catch((error: unknown) => {
-          this.logger.error(
-            'Failed to process Bytid KYC webhook',
-            error instanceof Error ? error.stack : String(error),
-          );
-        });
+    if (body.type === 'kyc.completed' && typeof body.data?.reference === 'string') {
+      // Acknowledge quickly; fetch the authoritative result server-side.
+      void this.kyc.processBytidResult(body.data.reference).catch((error: unknown) => {
+        this.logger.error('Failed to process Bytid KYC webhook', error instanceof Error ? error.stack : String(error));
+      });
     }
-
     return { received: true };
   }
 }

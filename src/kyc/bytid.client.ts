@@ -1,8 +1,4 @@
-import {
-  BadGatewayException,
-  Injectable,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { BadGatewayException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 export interface BytidKycRequest {
@@ -54,22 +50,14 @@ export class BytidClient {
   private readonly apiKey: string;
 
   constructor(config: ConfigService) {
-    this.baseUrl = (
-      config.get<string>('BYTID_BASE_URL') ??
-      'https://api.bytid.com/v1'
-    ).replace(/\/+$/, '');
+    this.baseUrl = (config.get<string>('BYTID_BASE_URL') ?? 'https://api.bytid.com/v1').replace(/\/+$/, '');
 
     this.apiKey = config.get<string>('BYTID_API_KEY') ?? '';
   }
 
-  private async request<T>(
-    path: string,
-    init: RequestInit = {},
-  ): Promise<T> {
+  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (!this.apiKey) {
-      throw new ServiceUnavailableException(
-        'KYC provider is not configured',
-      );
+      throw new ServiceUnavailableException('KYC provider is not configured');
     }
 
     let response: Response;
@@ -78,27 +66,20 @@ export class BytidClient {
       response = await fetch(`${this.baseUrl}${path}`, {
         ...init,
         headers: {
+          ...Object.fromEntries(new Headers(init.headers).entries()),
           Authorization: `Bearer ${this.apiKey}`,
           'Content-Type': 'application/json',
-          ...init.headers,
         },
         signal: AbortSignal.timeout(15000),
       });
     } catch {
-      throw new BadGatewayException(
-        'Unable to connect to the KYC provider',
-      );
+      throw new BadGatewayException('Unable to connect to the KYC provider');
     }
 
-    const body = (await response.json().catch(() => null)) as
-      | BytidEnvelope<T>
-      | null;
+    const body = (await response.json().catch(() => null)) as BytidEnvelope<T> | null;
 
     if (!response.ok || !body?.success || body.data === undefined) {
-      throw new BadGatewayException(
-        body?.error?.message ??
-          `KYC provider request failed: ${response.status}`,
-      );
+      throw new BadGatewayException(body?.error?.message ?? `KYC provider request failed: ${response.status}`);
     }
 
     return body.data;
@@ -128,8 +109,6 @@ export class BytidClient {
   }
 
   getKycRequest(id: string) {
-    return this.request<BytidKycRequest>(
-      `/kyc/requests/${encodeURIComponent(id)}`,
-    );
+    return this.request<BytidKycRequest>(`/kyc/requests/${encodeURIComponent(id)}`);
   }
 }
