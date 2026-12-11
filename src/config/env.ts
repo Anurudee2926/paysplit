@@ -35,8 +35,8 @@ export function validateEnv(raw: Record<string, unknown>): Record<string, unknow
     errors.push('HEPAID_SECRET_KEY must look like hp_test_sk_… or hp_live_sk_….');
   }
 
-  if (env.KYC_PROVIDER && !['dojah', 'bytid'].includes(env.KYC_PROVIDER)) {
-    errors.push('KYC_PROVIDER must be "dojah" or "bytid".');
+  if (env.KYC_PROVIDER && !['dojah', 'prembly', 'bytid', 'didit'].includes(env.KYC_PROVIDER)) {
+    errors.push('KYC_PROVIDER must be "didit", "dojah", "prembly" or "bytid".');
   }
 
   if (env.CRON_SECRET && env.CRON_SECRET.length < 24) {

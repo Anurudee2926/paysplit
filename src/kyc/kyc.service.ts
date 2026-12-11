@@ -15,11 +15,29 @@ import { IdentityType, KycCheckStatus, KycStatus } from '../generated/prisma/cli
 import { NotificationsService, NotificationType } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BytidClient } from './bytid.client';
+import {
+  checksFailed,
+  checksPassed,
+  DIDIT_FINAL_STATUSES,
+  DiditClient,
+  DiditDecision,
+  firstScore,
+  findIdentityNumber,
+} from './didit.client';
 import { DojahClient } from './dojah.client';
+import { PremblyClient } from './prembly.client';
 
 const MAX_ATTEMPTS_PER_DAY = 5;
 
-export type KycProviderName = 'dojah' | 'bytid';
+export type KycProviderName = 'dojah' | 'prembly' | 'bytid' | 'didit';
+
+/** Fields of a Didit webhook we use. Everything else in the body is ignored. */
+export interface DiditWebhookBody {
+  webhook_type?: string;
+  session_id?: string;
+  status?: string;
+  vendor_data?: string;
+}
 
 /**
  * Identity verification (KYC). A user is VERIFIED only when BOTH checks pass:
@@ -39,7 +57,9 @@ export class KycService {
     config: ConfigService,
     private readonly prisma: PrismaService,
     private readonly dojah: DojahClient,
+    private readonly prembly: PremblyClient,
     private readonly bytid: BytidClient,
+    private readonly didit: DiditClient,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
   ) {
@@ -50,15 +70,25 @@ export class KycService {
       config.get<string>('KYC_REDIRECT_URL') ?? config.get<string>('APP_PUBLIC_URL') ?? 'https://example.com';
   }
 
+  /** Bytid and Didit are "hosted": the user completes the checks on the provider's own page. */
+  get isHosted(): boolean {
+    return this.provider === 'bytid' || this.provider === 'didit';
+  }
+
+  /** The provider that checks "number + selfie" directly (Dojah or Prembly). */
+  private get selfieProvider(): DojahClient | PremblyClient {
+    return this.provider === 'prembly' ? this.prembly : this.dojah;
+  }
+
   hashIdentity(idNumber: string): string {
     return hashIdentifier(idNumber, this.piiSecret);
   }
 
   // ---------------------------------------------------------------------------
-  // Dojah: synchronous verification (number + selfie in one request)
+  // Dojah or Prembly: synchronous verification (number + selfie in one request)
   // ---------------------------------------------------------------------------
   async verifyWithSelfie(userId: string, idType: IdentityType, idNumber: string, selfieImage: string) {
-    if (this.provider !== 'dojah') {
+    if (this.isHosted) {
       throw new BadRequestException('This server uses the hosted KYC flow. Call POST /kyc/start instead.');
     }
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
@@ -75,7 +105,7 @@ export class KycService {
     const attempt = await this.prisma.kycVerification.create({
       data: {
         userId,
-        provider: 'dojah',
+        provider: this.provider,
         identityType: idType,
         identityNumberMasked: maskIdentifier(idNumber),
         status: KycCheckStatus.IN_REVIEW,
@@ -90,13 +120,13 @@ export class KycService {
       action: AuditAction.KYC_STARTED,
       entityType: 'kyc',
       entityId: attempt.id,
-      metadata: { provider: 'dojah', idType },
+      metadata: { provider: this.provider, idType },
     });
 
     let livenessPassed = false;
     try {
       // 1) Liveness first: no point matching a face that is not live.
-      const liveness = await this.dojah.checkLiveness(selfieImage);
+      const liveness = await this.selfieProvider.checkLiveness(selfieImage);
       livenessPassed = liveness.passed;
       if (!liveness.passed) {
         return await this.finish(attempt.id, userId, {
@@ -108,7 +138,7 @@ export class KycService {
         });
       }
       // 2) Face match against the photo held for the BVN / NIN.
-      const match = await this.dojah.verifySelfie(idType, idNumber, selfieImage);
+      const match = await this.selfieProvider.verifySelfie(idType, idNumber, selfieImage);
       return await this.finish(attempt.id, userId, {
         verified: match.match,
         livenessStatus: KycCheckStatus.VERIFIED,
@@ -139,10 +169,11 @@ export class KycService {
   }
 
   // ---------------------------------------------------------------------------
-  // Bytid: hosted flow (user completes it on the provider's page, we get a webhook)
+  // Hosted flow (Didit or Bytid): the user completes it on the provider's page,
+  // then the provider sends us a signed webhook.
   // ---------------------------------------------------------------------------
   async startHosted(userId: string, idType: IdentityType) {
-    if (this.provider !== 'bytid') {
+    if (!this.isHosted) {
       throw new BadRequestException('This server verifies directly. Call POST /kyc/verify instead.');
     }
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
@@ -150,24 +181,22 @@ export class KycService {
     await this.assertAttemptsLeft(userId);
 
     const reference = `ps_kyc_${randomUUID()}`;
-    const request = await this.bytid.createKycRequest({
-      reference,
-      idType: idType === IdentityType.BVN ? 'bvn' : 'nin',
-      customerName: `${user.firstName} ${user.lastName}`.trim() || user.email,
-      customerEmail: user.email,
-      redirectUrl: this.redirectUrl,
-    });
+    const hosted =
+      this.provider === 'didit'
+        ? await this.createDiditSession(user, reference)
+        : await this.createBytidRequest(user, idType, reference);
+
     const attempt = await this.prisma.kycVerification.create({
       data: {
         userId,
-        provider: 'bytid',
+        provider: this.provider,
         identityType: idType,
         status: KycCheckStatus.IN_REVIEW,
         identityStatus: KycCheckStatus.IN_REVIEW,
         livenessStatus: KycCheckStatus.IN_REVIEW,
         providerReference: reference,
-        providerRequestId: request.id,
-        providerUrl: request.url,
+        providerRequestId: hosted.id,
+        providerUrl: hosted.url,
       },
     });
     await this.prisma.user.update({ where: { id: userId }, data: { kycStatus: KycStatus.IN_REVIEW } });
@@ -176,9 +205,169 @@ export class KycService {
       action: AuditAction.KYC_STARTED,
       entityType: 'kyc',
       entityId: attempt.id,
-      metadata: { provider: 'bytid', idType },
+      metadata: { provider: this.provider, idType },
     });
-    return { verificationId: attempt.id, status: attempt.status, url: request.url };
+    return { verificationId: attempt.id, status: attempt.status, url: hosted.url };
+  }
+
+  private async createDiditSession(user: { id: string; email: string }, reference: string) {
+    // vendor_data = our user id: Didit sends it back in every webhook, so we can double-check the owner.
+    const session = await this.didit.createSession({
+      vendorData: user.id,
+      callback: this.redirectUrl,
+      email: user.email,
+      metadata: { reference },
+    });
+    return { id: session.session_id, url: session.url };
+  }
+
+  private async createBytidRequest(
+    user: { email: string; firstName: string | null; lastName: string | null },
+    idType: IdentityType,
+    reference: string,
+  ) {
+    const request = await this.bytid.createKycRequest({
+      reference,
+      idType: idType === IdentityType.BVN ? 'bvn' : 'nin',
+      customerName: `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email,
+      customerEmail: user.email,
+      redirectUrl: this.redirectUrl,
+    });
+    return { id: request.id, url: request.url };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Didit results
+  // ---------------------------------------------------------------------------
+  verifyDiditWebhook(rawBody: Buffer | undefined, headers: Record<string, string | string[] | undefined>) {
+    return this.didit.verifyWebhook(rawBody, headers);
+  }
+
+  /**
+   * Called for every signed Didit webhook. Only a FINAL status (Approved,
+   * Declined, Abandoned, Expired…) changes anything, and even then we fetch the
+   * decision from Didit ourselves instead of trusting the webhook body.
+   * Safe to receive twice: a finished attempt is never processed again.
+   */
+  async handleDiditWebhook(body: DiditWebhookBody) {
+    if (!body.session_id || !body.status || !DIDIT_FINAL_STATUSES.includes(body.status)) return null;
+    const attempt = await this.prisma.kycVerification.findUnique({ where: { providerRequestId: body.session_id } });
+    if (!attempt || attempt.provider !== 'didit') {
+      this.logger.warn(`Didit webhook for an unknown session ${body.session_id} — ignored`);
+      return null;
+    }
+    if (body.vendor_data && body.vendor_data !== attempt.userId) {
+      this.logger.warn(`Didit webhook vendor_data does not match the owner of session ${body.session_id} — ignored`);
+      return null;
+    }
+    return this.syncDiditAttempt(attempt);
+  }
+
+  /** Backup for a missed webhook: GET /kyc/status asks Didit about an unfinished attempt. */
+  private async refreshPendingDidit(userId: string) {
+    const attempt = await this.prisma.kycVerification.findFirst({
+      where: { userId, provider: 'didit', status: KycCheckStatus.IN_REVIEW, providerRequestId: { not: null } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!attempt) return;
+    try {
+      await this.syncDiditAttempt(attempt);
+    } catch (error) {
+      // Not fatal: the webhook will still arrive, and the user can check again.
+      this.logger.warn(`Could not refresh Didit session for attempt ${attempt.id}: ${String(error)}`);
+    }
+  }
+
+  private async syncDiditAttempt(attempt: {
+    id: string;
+    userId: string;
+    status: KycCheckStatus;
+    identityType: IdentityType;
+    providerRequestId: string | null;
+  }) {
+    if (attempt.status !== KycCheckStatus.IN_REVIEW || !attempt.providerRequestId) return null;
+    const decision = await this.didit.getDecision(attempt.providerRequestId);
+    switch (decision.status) {
+      case 'Approved':
+      case 'Declined':
+        return this.applyDiditDecision(attempt, decision);
+      case 'Abandoned':
+      case 'Expired':
+      case 'Kyc Expired':
+        return this.closeUnfinished(
+          attempt,
+          `Verification ${decision.status.toLowerCase()} before it was completed. Please start again.`,
+        );
+      default:
+        return null; // Not Started, In Progress, In Review (manual check by Didit)… wait for the next webhook.
+    }
+  }
+
+  private async applyDiditDecision(
+    attempt: { id: string; userId: string; identityType: IdentityType },
+    decision: DiditDecision,
+  ) {
+    const approved = decision.status === 'Approved';
+    // Each list must be fully approved. A list the workflow does not produce falls back to the overall result.
+    const livenessOk = checksPassed(decision.liveness_checks, approved);
+    const faceOk = checksPassed(decision.face_matches, approved);
+    const identityChecks = [...(decision.id_verifications ?? []), ...(decision.database_validations ?? [])];
+    const identityOk = checksPassed(identityChecks, approved);
+
+    // One identity = one PaySplit account (same rule as the direct flow).
+    const idNumber = findIdentityNumber(decision);
+    const hash = idNumber ? this.hashIdentity(idNumber) : undefined;
+    const duplicate =
+      !!hash &&
+      !!(await this.prisma.user.findFirst({
+        where: { identityNumberHash: hash, id: { not: attempt.userId } },
+        select: { id: true },
+      }));
+
+    const identityPassed = identityOk && faceOk && !duplicate;
+    const verified = approved && livenessOk && identityPassed;
+    let reason: string | undefined;
+    if (!verified) {
+      if (duplicate) reason = 'This identity is already linked to another PaySplit account.';
+      else if (checksFailed(decision.liveness_checks))
+        reason = 'Liveness check failed. Use good light and make sure only your face is in the camera.';
+      else if (checksFailed(decision.face_matches)) reason = 'Your selfie did not match the photo on your ID.';
+      else if (checksFailed(identityChecks)) reason = 'We could not verify your identity document.';
+      else reason = 'The identity provider could not verify you.';
+    }
+
+    return this.finish(attempt.id, attempt.userId, {
+      verified,
+      livenessStatus: livenessOk ? KycCheckStatus.VERIFIED : KycCheckStatus.REJECTED,
+      identityStatus: identityPassed ? KycCheckStatus.VERIFIED : KycCheckStatus.REJECTED,
+      livenessScore: firstScore(decision.liveness_checks),
+      faceMatchScore: firstScore(decision.face_matches),
+      reason,
+      identity: hash
+        ? { type: attempt.identityType, masked: maskIdentifier(idNumber!), hash }
+        : { type: attempt.identityType },
+    });
+  }
+
+  /** The user left, or the session timed out: not a rejection, they can simply start again. */
+  private async closeUnfinished(attempt: { id: string; userId: string }, reason: string) {
+    const claimed = await this.prisma.kycVerification.updateMany({
+      where: { id: attempt.id, status: KycCheckStatus.IN_REVIEW },
+      data: { status: KycCheckStatus.FAILED, failureReason: reason, completedAt: new Date() },
+    });
+    if (claimed.count === 0) return null;
+    await this.prisma.user.updateMany({
+      where: { id: attempt.userId, kycStatus: KycStatus.IN_REVIEW },
+      data: { kycStatus: KycStatus.PENDING },
+    });
+    await this.audit.record({
+      userId: attempt.userId,
+      action: AuditAction.KYC_COMPLETED,
+      entityType: 'kyc',
+      entityId: attempt.id,
+      metadata: { result: KycCheckStatus.FAILED, reason },
+    });
+    return null;
   }
 
   /** Bytid signs webhooks with HMAC-SHA256 (hex) of the raw body in `bytid-signature`. */
@@ -219,6 +408,7 @@ export class KycService {
 
   // ---------------------------------------------------------------------------
   async status(userId: string) {
+    if (this.provider === 'didit') await this.refreshPendingDidit(userId);
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: { kycStatus: true, identityType: true, identityNumberMasked: true, kycCompletedAt: true },
@@ -280,9 +470,11 @@ export class KycService {
   ) {
     const now = new Date();
     const finalStatus = r.verified ? KycCheckStatus.VERIFIED : KycCheckStatus.REJECTED;
-    const [attempt] = await this.prisma.$transaction([
-      this.prisma.kycVerification.update({
-        where: { id: attemptId },
+    // "Claim" the attempt: only an IN_REVIEW attempt can be finished, so two
+    // webhooks arriving together can never verify (or notify) twice.
+    const attempt = await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.kycVerification.updateMany({
+        where: { id: attemptId, status: KycCheckStatus.IN_REVIEW },
         data: {
           status: finalStatus,
           livenessStatus: r.livenessStatus,
@@ -292,9 +484,9 @@ export class KycService {
           failureReason: r.reason ?? null,
           completedAt: now,
         },
-        omit: { providerRequestId: true },
-      }),
-      this.prisma.user.update({
+      });
+      if (claimed.count === 0) return null;
+      await tx.user.update({
         where: { id: userId },
         data: r.verified
           ? {
@@ -305,8 +497,16 @@ export class KycService {
               identityNumberHash: r.identity?.hash,
             }
           : { kycStatus: KycStatus.REJECTED },
-      }),
-    ]);
+      });
+      return tx.kycVerification.findUniqueOrThrow({ where: { id: attemptId }, omit: { providerRequestId: true } });
+    });
+    if (!attempt) {
+      // Already finished by an earlier call: return it unchanged, no second notification.
+      return this.prisma.kycVerification.findUniqueOrThrow({
+        where: { id: attemptId },
+        omit: { providerRequestId: true },
+      });
+    }
 
     await this.audit.record({
       userId,

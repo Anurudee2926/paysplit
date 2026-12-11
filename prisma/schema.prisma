@@ -40,7 +40,7 @@ model User {
   identityNumberMasked String?
   /// HMAC-SHA256 of the verified number (keyed with PII_HASH_SECRET), so we can
   /// later check "is this the same number?" without keeping the number itself.
-  identityNumberHash   String?
+  identityNumberHash   String?  @unique
   kycCompletedAt       DateTime?
 
   allocationRules    AllocationRule[]

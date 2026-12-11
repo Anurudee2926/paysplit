@@ -24,10 +24,10 @@ The brief says to use free tools only, real provider sandboxes rather than mocks
 | Need | Tool | Why | Cost |
 |---|---|---|---|
 | **Authentication**: sign-up, sign-in, sessions, password reset | **Supabase Auth** | A real identity provider with hashed passwords, refresh-token sessions, email confirmation and password-recovery codes, plus public JWKS keys (ES256). The API exposes `/auth/*` endpoints that call it, so frontend teams only talk to one API, and it verifies tokens itself on every request. | Free tier |
-| **KYC** (Nigeria): NIN/BVN plus liveness | **Dojah** | Suggested in the brief. Its sandbox offers a liveness check and a BVN/NIN selfie face match through a simple REST API. Verification is synchronous, so there is no waiting for a callback. | Free sandbox |
-| (optional) | Bytid hosted flow | Kept as `KYC_PROVIDER=bytid` because it was in the original codebase. The user completes it on the provider page and a signed webhook returns the result. | — |
+| **KYC**: ID check plus liveness and face match | **Didit** (live) | Dojah (suggested in the brief) and Prembly could not be used: Dojah's sign-up form would not submit, and Prembly refuses sign-ups from free email addresses. Smile ID requires a sales call and company KYC. Didit offers self-serve sign-up, a test API key, and a hosted page that does ID scan, liveness and face match. Results come by HMAC-signed webhook, and the API then fetches the decision itself. | Free test key (per-check pricing for live use) |
+| (switchable) | Dojah, Prembly, Bytid | Still implemented and tested. Change `KYC_PROVIDER` to use them: Dojah/Prembly verify NIN/BVN + selfie in one direct call, Bytid is another hosted flow. | Free sandboxes |
 | **Payments** (test mode) | **HePaid** | The gateway provided in the brief, with test credentials. In one API it offers virtual accounts (the collection account), customer wallets (the savings vault), bank transfers (payouts), name enquiry, hosted checkout (sandbox pay-ins), signed webhooks and mandatory `Idempotency-Key` support. Idempotency is exactly what safe retries need. | Free test mode |
-| **Transactional email** | **ZeptoMail SMTP** via `nodemailer` | Credentials were provided in the brief. Standard SMTP means the provider can change without code changes. | Free (provided) |
+| **Transactional email** | **ZeptoMail** (HTTPS API on Render, SMTP locally via `nodemailer`) | Credentials were provided in the brief. Render's free plan blocks SMTP ports, so `MAIL_TRANSPORT=zeptomail-api` sends the same email over HTTPS with the same token. | Free (provided) |
 
 ## Reliability and security libraries
 

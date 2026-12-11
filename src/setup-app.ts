@@ -54,7 +54,7 @@ export function buildOpenApi(app: INestApplication): OpenAPIObject {
         '- Authenticate with `Authorization: Bearer <accessToken>` from `POST /auth/signin`.',
         '- Endpoints that move money require an `Idempotency-Key` header; re-sending the same key returns the first result.',
         '- Errors look like `{ "statusCode": 400, "message": "…" }` (`message` may be a list for validation errors).',
-        '- Typical flow: sign up → sign in → `POST /kyc/verify` → `POST /collection-account` → wallets / beneficiaries / split rules → salary arrives (or `POST /collection-account/test-pay-ins` in the sandbox) → split runs → history, balances, receipts.',
+        '- Typical flow: sign up → sign in → `POST /kyc/start` (Didit page) or `POST /kyc/verify` (Dojah/Prembly) → `POST /collection-account` → wallets / beneficiaries / split rules → salary arrives (or `POST /collection-account/test-pay-ins` in the sandbox) → split runs → history, balances, receipts.',
       ].join('\n'),
     )
     .setVersion('1.0.0')

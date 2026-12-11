@@ -15,7 +15,7 @@ This repository holds the **backend only**: a secure, documented REST API that w
 | Tool-choice write-up | [`docs/TOOL_CHOICES.md`](docs/TOOL_CHOICES.md) |
 | Demo script (3–5 min) | [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
 | Code review notes (what was fixed and why) | [`docs/REVIEW_NOTES.md`](docs/REVIEW_NOTES.md) |
-| Live URL | `https://paysplit-api-x517.onrender.com`  |
+| Live URL | `https://YOUR-SERVICE.onrender.com` — fill in after deploying (see below) |
 
 ---
 
@@ -24,7 +24,7 @@ This repository holds the **backend only**: a secure, documented REST API that w
 | Area | Endpoints | Real provider |
 |---|---|---|
 | **Auth**: sign up, sign in, refresh session, sign out, forgot/reset/change password | `/auth/*` | Supabase Auth |
-| **KYC**: BVN or NIN plus a selfie liveness and face-match check, with tiered limits | `/kyc/*`, `/users/me/limits` | Dojah (Bytid optional) |
+| **KYC**: ID document scan plus a selfie liveness and face-match check, with tiered limits | `/kyc/*`, `/users/me/limits` | Didit (Dojah / Prembly also supported) |
 | **Collection account**: a dedicated virtual account (NUBAN) that receives salary, plus a savings vault | `/collection-account` | HePaid virtual accounts and wallets |
 | **Wallets, beneficiaries, split rules**: full CRUD, with a bank name check on beneficiaries | `/wallets`, `/beneficiaries`, `/split-rules`, `/banks` | HePaid name enquiry |
 | **Split execution**: automatic on pay-in, on a pay-cycle schedule, or manual | `/splits`, `/split-schedule` | HePaid transfers and wallet credits |
@@ -105,8 +105,8 @@ npm run docs     # build, then write docs/openapi.json and docs/PaySplit.postman
    - *Authentication → Emails → SMTP settings*: enter the ZeptoMail SMTP details so that auth emails come from your domain.
    - *Email templates → Reset password*: include `{{ .Token }}`. The `/auth/password/reset` endpoint uses that 6-digit code.
 3. **Render.** Choose *New → Blueprint*, then pick this repo. `render.yaml` sets up the build, the start command (it runs migrations first), the health check and every environment variable. Paste the secrets when Render asks for them. Never commit them.
-4. **HePaid webhook.** In the HePaid console, go to *Products → Webhooks → Add endpoint*. Use `https://paysplit-api-x517.onrender.com/webhooks/hepaid` in **Test** mode, and put the `whsec_…` secret it shows you into `HEPAID_WEBHOOK_SECRET`.
-5. **Keep the scheduler awake (free tier).** Render's free tier sleeps after about 15 minutes idle. Create a free job on [cron-job.org](https://cron-job.org) that sends `POST https://paysplit-api-x517.onrender.com/internal/cron/tick` every 5 minutes with the header `x-cron-secret: <CRON_SECRET>`. That wakes the server and runs due pay cycles and transfer reconciliation. While awake, the in-process scheduler also ticks every minute.
+4. **HePaid webhook.** In the HePaid console, go to *Products → Webhooks → Add endpoint*. Use `https://YOUR-SERVICE.onrender.com/webhooks/hepaid` in **Test** mode, and put the `whsec_…` secret it shows you into `HEPAID_WEBHOOK_SECRET`.
+5. **Keep the scheduler awake (free tier).** Render's free tier sleeps after about 15 minutes idle. Create a free job on [cron-job.org](https://cron-job.org) that sends `POST https://YOUR-SERVICE.onrender.com/internal/cron/tick` every 5 minutes with the header `x-cron-secret: <CRON_SECRET>`. That wakes the server and runs due pay cycles and transfer reconciliation. While awake, the in-process scheduler also ticks every minute.
 
 A `Dockerfile` is included if you prefer Railway, Fly.io, Koyeb or any other container host.
 
@@ -180,7 +180,9 @@ Think of the ledger as a bank's accounting book. Every movement is one **LedgerT
 
 ### 4.7 KYC and tiered limits
 
-- `POST /kyc/verify` (Dojah) first runs a **liveness** check on the selfie, then a **face match** against the photo on the BVN/NIN record. Both checks must pass. The raw ID number is **never stored**: the API keeps only a masked copy (`123*****901`) and an HMAC hash, so it can confirm "same person" later and stop one identity from being used on two accounts.
+- **Provider: Didit** (`KYC_PROVIDER=didit`, the live setting). `POST /kyc/start` returns a Didit link. On that page the user scans their ID document, takes a **liveness** selfie, and Didit runs a **face match** between the selfie and the ID photo. Didit then calls `POST /webhooks/didit`. The API checks the webhook signature (HMAC-SHA256, 5-minute timestamp window), then **fetches the decision from Didit itself** rather than trusting the webhook body. The user is VERIFIED only if the session is Approved **and** every liveness, face-match and ID check in the decision passed. If a webhook is missed, `GET /kyc/status` asks Didit again.
+- `POST /kyc/verify` is the direct flow for `KYC_PROVIDER=dojah` or `prembly`: BVN/NIN + selfie in one request (liveness first, then face match against the BVN/NIN photo).
+- **One identity, one account.** The raw ID number is **never stored**: the API keeps only a masked copy (`123*****901`) and an HMAC hash, with a unique index on the hash. If the verified document carried no BVN/NIN (e.g. a passport), the first number used for `POST /collection-account` is locked to that user and refused if another account already uses it.
 - **Disbursement is blocked until the user is VERIFIED.** A pay-in for an unverified user is safely credited, and its split is recorded as `BLOCKED` with a notification.
 - Tier limits (`GET /users/me/limits`):
 
@@ -220,7 +222,7 @@ src/
   prisma/                    ← database connection (PrismaService)
   auth/                      ← token verification guard + /auth endpoints (Supabase)
   users/                     ← profile, limits
-  kyc/                       ← Dojah + Bytid clients, verification flow, KycVerifiedGuard
+  kyc/                       ← Didit (live), Dojah, Prembly, Bytid clients, verification flow, KycVerifiedGuard
   limits/                    ← tier limits
   payments/                  ← HePaid client (+ /banks)
   collection-account/        ← virtual account + savings vault, pay-ins, sandbox test pay-ins

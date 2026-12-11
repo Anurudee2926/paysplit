@@ -9,7 +9,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { AuditAction, AuditService } from '../audit/audit.service';
-import { safeEqual } from '../common/pii';
+import { maskIdentifier, safeEqual } from '../common/pii';
 import { AccountStatus, IdentityType, KycStatus, PayInSource, SalaryAccount } from '../generated/prisma/client';
 import { KycService } from '../kyc/kyc.service';
 import { LedgerAccount, LedgerService } from '../ledger/ledger.service';
@@ -60,6 +60,26 @@ export class CollectionAccountService {
     return this.view(account);
   }
 
+  private async bindIdentity(userId: string, idType: IdentityType, idNumber: string, idHash: string) {
+    const owner = await this.prisma.user.findFirst({
+      where: { identityNumberHash: idHash, id: { not: userId } },
+      select: { id: true },
+    });
+    if (owner) throw new ConflictException('This identity is already linked to another PaySplit account.');
+    try {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { identityType: idType, identityNumberMasked: maskIdentifier(idNumber), identityNumberHash: idHash },
+      });
+    } catch (err) {
+      // Two requests at the same moment: the unique index lets only one of them win.
+      if ((err as { code?: string }).code === 'P2002') {
+        throw new ConflictException('This identity is already linked to another PaySplit account.');
+      }
+      throw err;
+    }
+  }
+
   /** Creates (or finishes creating) the virtual account and the savings vault. Safe to call again. */
   async provision(userId: string, idType: IdentityType, idNumber: string) {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
@@ -69,8 +89,14 @@ export class CollectionAccountService {
     if (user.identityType && user.identityType !== idType) {
       throw new BadRequestException(`Use the ${user.identityType} you verified with.`);
     }
-    if (user.identityNumberHash && !safeEqual(this.kyc.hashIdentity(idNumber), user.identityNumberHash)) {
+    const idHash = this.kyc.hashIdentity(idNumber);
+    if (user.identityNumberHash && !safeEqual(idHash, user.identityNumberHash)) {
       throw new BadRequestException('This is not the identity number you verified with.');
+    }
+    if (!user.identityNumberHash) {
+      // Verified with a document that has no BVN/NIN on it (e.g. a passport): the first
+      // number used here is locked to this user, and cannot be one already used elsewhere.
+      await this.bindIdentity(userId, idType, idNumber, idHash);
     }
 
     let account = await this.prisma.salaryAccount.upsert({

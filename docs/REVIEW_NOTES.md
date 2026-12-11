@@ -56,6 +56,7 @@ I couldn't reach the HePaid and Dojah sandboxes from the build environment, so t
 2. **Shape of the `payment.succeeded` payload** (whether `data` is the transaction itself or `{ transaction }`). Both shapes are handled.
 3. **Dojah liveness score scale** (0–1 or 0–100). Both are handled.
 4. **Bytid webhook signature format** (only if you switch to `KYC_PROVIDER=bytid`). It assumes a hex HMAC-SHA256 of the raw body in `bytid-signature`.
+5. **Didit: NIN/BVN database check.** The live workflow ("Basic KYC") scans the ID document and runs liveness + face match. It does not look the NIN/BVN up in the government database. If Didit offers a Nigerian database-validation step, add it to the workflow in the Didit console: the API already requires every `database_validations` result to be approved. Until then, the BVN/NIN given for the collection account is passed to HePaid when the virtual account is created, and one number can belong to only one PaySplit account (unique index).
 
 ## 6. Housekeeping
 

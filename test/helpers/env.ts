@@ -13,5 +13,9 @@ process.env.KYC_PROVIDER = 'dojah';
 process.env.DOJAH_BASE_URL = 'https://sandbox.dojah.test';
 process.env.DOJAH_APP_ID = 'app_e2e';
 process.env.DOJAH_SECRET_KEY = 'sk_e2e';
+// Didit values are set too; the Didit e2e test switches the provider on for itself.
+process.env.DIDIT_API_KEY = 'didit_e2e_key';
+process.env.DIDIT_WORKFLOW_ID = 'wf_e2e';
+process.env.DIDIT_WEBHOOK_SECRET = 'didit_e2e_webhook_secret';
 delete process.env.SUPABASE_URL;
 delete process.env.SMTP_HOST;

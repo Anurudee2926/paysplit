@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { createHmac, randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { canonicalJson } from '../src/kyc/didit.client';
 import { KycService } from '../src/kyc/kyc.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { SplitScheduleService } from '../src/splits/split-schedule.service';
@@ -39,6 +40,9 @@ suite('PaySplit money flows (real Postgres, fake HePaid)', () => {
   const fake = new FakeHePaid();
   let fetchSpy: jest.SpyInstance;
   const ID_NUMBER = '12345678901';
+  /** A different 11-digit NIN per test user: one identity can belong to only one account. */
+  let nextId = 20000000000;
+  const newIdNumber = () => String(nextId++);
 
   let baseUrl: string;
   const http = () => request(baseUrl);
@@ -58,6 +62,7 @@ suite('PaySplit money flows (real Postgres, fake HePaid)', () => {
   async function setupUser(opts: { verified?: boolean; rules?: boolean } = {}) {
     const id = randomUUID();
     const email = `${id.slice(0, 8)}@example.com`;
+    const idNumber = newIdNumber();
     const auth = { Authorization: `Bearer ${token(id, email)}` };
     await http().get('/users/me').set(auth).expect(200);
     if (opts.verified !== false) {
@@ -66,14 +71,14 @@ suite('PaySplit money flows (real Postgres, fake HePaid)', () => {
         data: {
           kycStatus: 'VERIFIED',
           identityType: 'NIN',
-          identityNumberHash: app.get(KycService).hashIdentity(ID_NUMBER),
+          identityNumberHash: app.get(KycService).hashIdentity(idNumber),
         },
       });
       await http()
         .post('/collection-account')
         .set(auth)
         .set('Idempotency-Key', `prov-${id}`)
-        .send({ idType: 'NIN', idNumber: ID_NUMBER })
+        .send({ idType: 'NIN', idNumber })
         .expect(200);
     }
     const wallet = (await http().post('/wallets').set(auth).send({ name: 'Savings' }).expect(201)).body;
@@ -96,7 +101,7 @@ suite('PaySplit money flows (real Postgres, fake HePaid)', () => {
         .send({ beneficiaryId: ben.id, type: 'FIXED', value: '10000000', priority: 2 })
         .expect(201);
     }
-    return { id, auth, wallet, ben };
+    return { id, auth, wallet, ben, idNumber };
   }
 
   function payIn(userId: string, amount: number, reference = `tx_${randomUUID()}`, eventId = `evt_${randomUUID()}`) {
@@ -498,5 +503,168 @@ suite('PaySplit money flows (real Postgres, fake HePaid)', () => {
     const audit = (await http().get('/audit-logs').set(u.auth)).body.items.map((a: any) => a.action);
     expect(audit).toEqual(expect.arrayContaining(['kyc.started', 'kyc.completed']));
     expect((await prisma.auditLog.findFirst({ where: { userId: u.id, action: 'kyc.completed' } }))!.ip).toBeTruthy();
+  });
+
+  it('KYC with Didit (hosted): signed webhooks only, decision fetched by us, never verified twice', async () => {
+    const kyc = app.get(KycService) as unknown as { provider: string };
+    kyc.provider = 'didit';
+    const secret = process.env.DIDIT_WEBHOOK_SECRET!;
+    /** Signs like Didit: X-Signature-V2 = HMAC of canonical JSON (or X-Signature = HMAC of the raw bytes). */
+    const diditHook = (event: object, opts: { raw?: boolean; secret?: string; age?: number } = {}) => {
+      const body = JSON.stringify(event);
+      const t = Math.floor(Date.now() / 1000) - (opts.age ?? 0);
+      const sign = (data: string) =>
+        createHmac('sha256', opts.secret ?? secret)
+          .update(data)
+          .digest('hex');
+      return http()
+        .post('/webhooks/didit')
+        .set('Content-Type', 'application/json')
+        .set('X-Timestamp', String(t))
+        .set(opts.raw ? 'X-Signature' : 'X-Signature-V2', opts.raw ? sign(body) : sign(canonicalJson(event)))
+        .send(body);
+    };
+    const approvedDecision = (documentNumber: string) => ({
+      id_verifications: [{ status: 'Approved', document_type: 'Identity Card', document_number: documentNumber }],
+      liveness_checks: [{ status: 'Approved', score: 95.5 }],
+      face_matches: [{ status: 'Approved', score: 88 }],
+    });
+    // Its own client IP: the Dojah test above already used 127.0.0.1's 5 KYC tries per hour.
+    const ownIp = { 'X-Forwarded-For': '10.20.30.40' };
+    try {
+      const u = await setupUser({ verified: false, rules: false });
+      // The direct (selfie upload) endpoint is closed when the hosted provider is active.
+      await http()
+        .post('/kyc/verify')
+        .set(ownIp)
+        .set(u.auth)
+        .send({ idType: 'NIN', idNumber: '70123456789', selfieImage: 'A'.repeat(200) })
+        .expect(400);
+
+      const started = (await http().post('/kyc/start').set(ownIp).set(u.auth).send({ idType: 'NIN' }).expect(201)).body;
+      expect(started).toMatchObject({ status: 'IN_REVIEW', url: expect.stringContaining('verify.didit.me') });
+      const [sessionId, session] = [...fake.diditSessions.entries()][0];
+      expect(session).toMatchObject({ vendorData: u.id, workflowId: 'wf_e2e' });
+      const event = (status: string, extra: object = {}) => ({
+        event_id: randomUUID(),
+        webhook_type: 'status.updated',
+        session_id: sessionId,
+        status,
+        vendor_data: u.id,
+        ...extra,
+      });
+
+      // Forged, wrongly signed, or replayed (old timestamp) webhooks are refused.
+      await http().post('/webhooks/didit').send(event('Approved')).expect(401);
+      await diditHook(event('Approved'), { secret: 'not-the-secret' }).expect(401);
+      await diditHook(event('Approved'), { age: 10 * 60 }).expect(401);
+      // A non-final status changes nothing and does not even call Didit.
+      await diditHook(event('In Progress')).expect(200);
+      expect(fake.calls.some((c) => c.path.includes('/decision/'))).toBe(false);
+      // The webhook BODY says Approved, but Didit itself still says In Progress: we trust Didit, not the body.
+      await diditHook(event('Approved')).expect(200);
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).kycStatus).toBe('IN_REVIEW');
+
+      // The user finishes on Didit's page.
+      session.status = 'Approved';
+      session.decision = approvedDecision('80123456789');
+      await diditHook(event('Approved'), { raw: true }).expect(200);
+      await diditHook(event('Approved')).expect(200); // Didit retries / sends data.updated too
+      const me = (await http().get('/users/me').set(u.auth).expect(200)).body;
+      expect(me).toMatchObject({ kycStatus: 'VERIFIED', identityNumberMasked: '801*****789' });
+      const status = (await http().get('/kyc/status').set(u.auth).expect(200)).body;
+      expect(status).toMatchObject({
+        provider: 'didit',
+        latestAttempt: { status: 'VERIFIED', livenessScore: 95.5, faceMatchScore: 88 },
+      });
+      expect(await prisma.notification.count({ where: { userId: u.id, type: 'KYC_VERIFIED' } })).toBe(1);
+      expect((await http().get('/users/me/limits').set(u.auth)).body.tier).toBe('TIER_1_VERIFIED');
+
+      // Verified with a passport (no NIN/BVN on it): the first number used for the
+      // collection account is locked to this user, and it cannot be someone else's.
+      const traveller = await setupUser({ verified: false, rules: false });
+      await http().post('/kyc/start').set(ownIp).set(traveller.auth).send({ idType: 'NIN' }).expect(201);
+      const [travellerId, travellerSession] = [...fake.diditSessions.entries()].find(
+        ([, s]) => s.vendorData === traveller.id,
+      )!;
+      travellerSession.status = 'Approved';
+      travellerSession.decision = approvedDecision('A12345678');
+      await diditHook({
+        webhook_type: 'status.updated',
+        session_id: travellerId,
+        status: 'Approved',
+        vendor_data: traveller.id,
+      }).expect(200);
+      expect((await http().get('/users/me').set(traveller.auth)).body).toMatchObject({
+        kycStatus: 'VERIFIED',
+        identityNumberMasked: null,
+      });
+      await http()
+        .post('/collection-account')
+        .set(traveller.auth)
+        .set('Idempotency-Key', `steal-${traveller.id}`)
+        .send({ idType: 'NIN', idNumber: '80123456789' })
+        .expect(409);
+      await http()
+        .post('/collection-account')
+        .set(traveller.auth)
+        .set('Idempotency-Key', `own-${traveller.id}`)
+        .send({ idType: 'NIN', idNumber: '81234567890' })
+        .expect(200);
+      expect((await http().get('/users/me').set(traveller.auth)).body.identityNumberMasked).toBe('812*****890');
+
+      // Missed webhook: GET /kyc/status asks Didit. Same ID as another account -> rejected.
+      const other = await setupUser({ verified: false, rules: false });
+      await http().post('/kyc/start').set(ownIp).set(other.auth).send({ idType: 'NIN' }).expect(201);
+      const otherSession = [...fake.diditSessions.values()].find((s) => s.vendorData === other.id)!;
+      otherSession.status = 'Approved';
+      otherSession.decision = approvedDecision('80123456789');
+      const otherStatus = (await http().get('/kyc/status').set(other.auth).expect(200)).body;
+      expect(otherStatus).toMatchObject({
+        kycStatus: 'REJECTED',
+        latestAttempt: { status: 'REJECTED', failureReason: expect.stringContaining('already linked') },
+      });
+
+      // Expired session: not a rejection, the user can start again.
+      const third = await setupUser({ verified: false, rules: false });
+      await http().post('/kyc/start').set(ownIp).set(third.auth).send({ idType: 'BVN' }).expect(201);
+      const [thirdId, thirdSession] = [...fake.diditSessions.entries()].find(([, s]) => s.vendorData === third.id)!;
+      thirdSession.status = 'Expired';
+      await diditHook({
+        webhook_type: 'status.updated',
+        session_id: thirdId,
+        status: 'Expired',
+        vendor_data: third.id,
+      }).expect(200);
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: third.id } })).kycStatus).toBe('PENDING');
+      // Second try: liveness fails -> rejected with a clear reason.
+      await http().post('/kyc/start').set(ownIp).set(third.auth).send({ idType: 'BVN' }).expect(201);
+      const [retryId, retry] = [...fake.diditSessions.entries()].filter(([, s]) => s.vendorData === third.id)[1];
+      retry.status = 'Declined';
+      retry.decision = {
+        liveness_checks: [{ status: 'Declined', score: 4 }],
+        face_matches: [{ status: 'Approved', score: 90 }],
+      };
+      await diditHook({
+        webhook_type: 'status.updated',
+        session_id: retryId,
+        status: 'Declined',
+        vendor_data: third.id,
+      }).expect(200);
+      const thirdStatus = (await http().get('/kyc/status').set(third.auth).expect(200)).body;
+      expect(thirdStatus).toMatchObject({
+        kycStatus: 'REJECTED',
+        latestAttempt: {
+          status: 'REJECTED',
+          livenessStatus: 'REJECTED',
+          failureReason: expect.stringContaining('Liveness'),
+        },
+      });
+
+      // A webhook for a session we never created is acknowledged and ignored.
+      await diditHook({ webhook_type: 'status.updated', session_id: 'sess_unknown', status: 'Approved' }).expect(200);
+    } finally {
+      kyc.provider = 'dojah';
+    }
   });
 });

@@ -29,7 +29,17 @@ services:
       - key: PII_HASH_SECRET
         generateValue: true
       - key: KYC_PROVIDER
-        value: dojah
+        value: didit
+      - key: DIDIT_API_KEY
+        sync: false
+      - key: DIDIT_WORKFLOW_ID
+        sync: false
+      - key: DIDIT_WEBHOOK_SECRET
+        sync: false
+      - key: PREMBLY_APP_ID
+        sync: false
+      - key: PREMBLY_API_KEY
+        sync: false
       - key: DOJAH_BASE_URL
         value: https://sandbox.dojah.io
       - key: DOJAH_APP_ID
@@ -42,6 +52,9 @@ services:
         value: https://hepaid-be-dev-14573850302.europe-west1.run.app/v1
       - key: HEPAID_WEBHOOK_SECRET
         sync: false
+      # Render's free plan blocks SMTP ports, so send email over HTTPS instead.
+      - key: MAIL_TRANSPORT
+        value: zeptomail-api
       - key: SMTP_HOST
         value: smtp.zeptomail.com
       - key: SMTP_PORT

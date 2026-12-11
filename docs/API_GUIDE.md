@@ -3,7 +3,7 @@
 The full reference is at `/docs` (Swagger UI) and in `docs/openapi.json`. This guide walks through the whole product flow in order. Set these first:
 
 ```bash
-API=http://localhost:3000          # or https://paysplit-api-x517.onrender.com
+API=http://localhost:3000          # or https://YOUR-SERVICE.onrender.com
 ```
 
 > Every money amount is **kobo as a string** (₦1 = `"100"`), and percentages are **basis points** (`"1000"` = 10%). Money-moving requests need an `Idempotency-Key`; `$(uuidgen)` gives you a fresh one.
@@ -34,14 +34,25 @@ curl -s $API/users/me -H "$AUTH"
 curl -s $API/users/me/limits -H "$AUTH"
 ```
 
-## 2. Verify identity (KYC: NIN/BVN and a selfie)
+## 2. Verify identity (KYC)
+
+**Live setting, `KYC_PROVIDER=didit` (hosted page):**
+
+```bash
+curl -s -X POST $API/kyc/start -H "$AUTH" -H 'Content-Type: application/json' -d '{"idType":"NIN"}'
+# -> { "verificationId": …, "status": "IN_REVIEW", "url": "https://verify.didit.me/…" }
+# Open the url: scan your ID, take the liveness selfie. Didit then calls POST /webhooks/didit.
+curl -s $API/kyc/status -H "$AUTH"
+# -> kycStatus VERIFIED / REJECTED (this call also re-checks Didit if the webhook has not arrived)
+```
+
+**Direct setting, `KYC_PROVIDER=dojah` or `prembly` (NIN/BVN and a selfie in one call):**
 
 ```bash
 SELFIE=$(base64 -w0 selfie.jpg)      # macOS: base64 -i selfie.jpg
 curl -s -X POST $API/kyc/verify -H "$AUTH" -H 'Content-Type: application/json' \
   -d "{\"idType\":\"NIN\",\"idNumber\":\"70123456789\",\"selfieImage\":\"$SELFIE\"}"
 # -> { "status": "VERIFIED" | "REJECTED", "livenessStatus": …, "identityStatus": …, "failureReason": … }
-curl -s $API/kyc/status -H "$AUTH"
 ```
 
 ## 3. Open the collection account (needs a VERIFIED user)

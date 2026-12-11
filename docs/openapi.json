@@ -466,7 +466,7 @@
             "bearer": []
           }
         ],
-        "summary": "Verify identity: BVN or NIN + selfie (liveness and face match) — Dojah",
+        "summary": "Verify identity: BVN or NIN + selfie (liveness and face match) — Dojah or Prembly",
         "tags": [
           "KYC"
         ]
@@ -474,7 +474,7 @@
     },
     "/kyc/start": {
       "post": {
-        "description": "Returns a URL; open it so the user completes BVN/NIN entry and the liveness check on the provider page.",
+        "description": "Returns a URL. Open it: the user scans their ID and takes a liveness selfie on the provider page (Didit). The result arrives by signed webhook; GET /kyc/status also re-checks an unfinished attempt.",
         "operationId": "Kyc_start",
         "parameters": [],
         "requestBody": {
@@ -497,7 +497,7 @@
             "bearer": []
           }
         ],
-        "summary": "Start the hosted verification flow (when KYC_PROVIDER=bytid)",
+        "summary": "Start the hosted verification flow (KYC_PROVIDER=didit or bytid)",
         "tags": [
           "KYC"
         ]
@@ -1763,7 +1763,7 @@
   },
   "info": {
     "title": "PaySplit API",
-    "description": "PaySplit routes a user's salary into savings wallets and transfers to people, by rules the user defines, every pay cycle.\n\n**Conventions**\n- Money is always a whole number of **kobo** sent as a **string** (₦1 = \"100\"). Percentages are **basis points** (1000 = 10%).\n- Authenticate with `Authorization: Bearer <accessToken>` from `POST /auth/signin`.\n- Endpoints that move money require an `Idempotency-Key` header; re-sending the same key returns the first result.\n- Errors look like `{ \"statusCode\": 400, \"message\": \"…\" }` (`message` may be a list for validation errors).\n- Typical flow: sign up → sign in → `POST /kyc/verify` → `POST /collection-account` → wallets / beneficiaries / split rules → salary arrives (or `POST /collection-account/test-pay-ins` in the sandbox) → split runs → history, balances, receipts.",
+    "description": "PaySplit routes a user's salary into savings wallets and transfers to people, by rules the user defines, every pay cycle.\n\n**Conventions**\n- Money is always a whole number of **kobo** sent as a **string** (₦1 = \"100\"). Percentages are **basis points** (1000 = 10%).\n- Authenticate with `Authorization: Bearer <accessToken>` from `POST /auth/signin`.\n- Endpoints that move money require an `Idempotency-Key` header; re-sending the same key returns the first result.\n- Errors look like `{ \"statusCode\": 400, \"message\": \"…\" }` (`message` may be a list for validation errors).\n- Typical flow: sign up → sign in → `POST /kyc/start` (Didit page) or `POST /kyc/verify` (Dojah/Prembly) → `POST /collection-account` → wallets / beneficiaries / split rules → salary arrives (or `POST /collection-account/test-pay-ins` in the sandbox) → split runs → history, balances, receipts.",
     "version": "1.0.0",
     "contact": {}
   },
@@ -1774,7 +1774,7 @@
       "description": "Local"
     },
     {
-      "url": "https://paysplit-api-x517.onrender.com",
+      "url": "https://YOUR-SERVICE.onrender.com",
       "description": "Deployed (replace with your URL)"
     }
   ],

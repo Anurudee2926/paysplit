@@ -13,6 +13,11 @@ export class FakeHePaid {
   readonly credits = new Map<string, { amount: number; calls: number }>();
   readonly idempotency = new Map<string, { status: number; body: unknown }>();
   readonly calls: { method: string; path: string; key?: string }[] = [];
+  /** Didit sessions by session_id. Tests change `status` / `decision` to simulate the user finishing. */
+  readonly diditSessions = new Map<
+    string,
+    { vendorData: string; workflowId: string; status: string; decision: object }
+  >();
 
   reset() {
     this.transferMode = 'pending';
@@ -21,6 +26,7 @@ export class FakeHePaid {
     this.credits.clear();
     this.idempotency.clear();
     this.calls.length = 0;
+    this.diditSessions.clear();
   }
 
   /** Use as the implementation of a jest.spyOn(globalThis, 'fetch'). */
@@ -33,6 +39,7 @@ export class FakeHePaid {
     this.calls.push({ method, path, key });
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
     if (url.hostname.includes('dojah')) return this.dojah(path, body);
+    if (url.hostname.includes('didit')) return this.didit(method, url.pathname, body, headers);
 
     if (key && this.idempotency.has(key)) {
       const stored = this.idempotency.get(key)!;
@@ -152,6 +159,33 @@ export class FakeHePaid {
       });
     }
     return json(404, { error: 'unknown' });
+  }
+
+  /** Minimal Didit v3: create a session, read its decision. Rejects a wrong API key like the real one. */
+  private didit(method: string, path: string, body: any, headers: Headers): Response {
+    if (headers.get('x-api-key') !== process.env.DIDIT_API_KEY) return json(401, { detail: 'Invalid API key' });
+    if (method === 'POST' && path === '/v3/session/') {
+      const id = `sess_${this.diditSessions.size + 1}_${Date.now()}`;
+      this.diditSessions.set(id, {
+        vendorData: body.vendor_data,
+        workflowId: body.workflow_id,
+        status: 'Not Started',
+        decision: {},
+      });
+      return json(201, { session_id: id, url: `https://verify.didit.me/session/${id}`, status: 'Not Started' });
+    }
+    const m = /^\/v3\/session\/([^/]+)\/decision\/$/.exec(path);
+    if (method === 'GET' && m) {
+      const session = this.diditSessions.get(m[1]);
+      if (!session) return json(404, { detail: 'Not found.' });
+      return json(200, {
+        session_id: m[1],
+        status: session.status,
+        vendor_data: session.vendorData,
+        ...session.decision,
+      });
+    }
+    return json(404, { detail: `${method} ${path}` });
   }
 
   transferView(reference: string) {
