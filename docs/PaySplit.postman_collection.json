@@ -1,7 +1,7 @@
 {
   "item": [
     {
-      "id": "6e107e39-b24d-4902-8658-d14b8d176cb1",
+      "id": "bdb1606a-9b4c-4f9f-9d78-c67944bbdb1b",
       "name": "Health",
       "description": {
         "content": "",
@@ -9,7 +9,7 @@
       },
       "item": [
         {
-          "id": "d18603d1-3ceb-4504-b955-50a39e8cd58f",
+          "id": "7aca59ed-a296-49bd-9d4b-1fefb00c7093",
           "name": "API name and where to find the docs",
           "request": {
             "name": "API name and where to find the docs",
@@ -28,7 +28,7 @@
           },
           "response": [
             {
-              "id": "b12d502e-44c9-462c-ae40-38145e180503",
+              "id": "63ad82ce-f243-410a-93d9-d11c10a1278c",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -62,7 +62,7 @@
           }
         },
         {
-          "id": "86665091-1854-4588-96c6-519486cc9bdd",
+          "id": "8ee78b3b-385d-4023-a10c-51346131de4c",
           "name": "Liveness: the process is up",
           "request": {
             "name": "Liveness: the process is up",
@@ -81,7 +81,7 @@
           },
           "response": [
             {
-              "id": "74f5845e-69f9-4c0e-8208-aec5e0b86f49",
+              "id": "c356a944-1519-4db3-9716-6873b93c7aa3",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -115,7 +115,7 @@
           }
         },
         {
-          "id": "421fc75b-16d9-4e2d-abf3-252c357bc110",
+          "id": "04eb75f3-b4c7-41fc-8795-68bbc38ce5eb",
           "name": "Readiness: the database is reachable",
           "request": {
             "name": "Readiness: the database is reachable",
@@ -135,7 +135,7 @@
           },
           "response": [
             {
-              "id": "79fdb96f-50ab-49d7-ab87-e0b6033f3fc6",
+              "id": "4e956a4e-f06a-41ad-8393-c68c713980b1",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -173,7 +173,7 @@
       "event": []
     },
     {
-      "id": "f1be1def-462a-44ac-ba9c-cac931cb7985",
+      "id": "0f6ee3ef-b18e-40e2-90e0-a970e3cbfc0d",
       "name": "Audit log",
       "description": {
         "content": "",
@@ -181,7 +181,7 @@
       },
       "item": [
         {
-          "id": "cd48c375-0cb9-4e6b-b010-556fcc31fa9c",
+          "id": "1b38b226-cbc8-4880-a8ac-514636691c07",
           "name": "The signed-in user's own security/audit history (newest first)",
           "request": {
             "name": "The signed-in user's own security/audit history (newest first)",
@@ -200,7 +200,7 @@
           },
           "response": [
             {
-              "id": "60644957-e2b0-4988-8e6b-b71b0fbf94d9",
+              "id": "c6896a11-12a3-4938-8b9c-8a4dda39c2dc",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -237,7 +237,7 @@
       "event": []
     },
     {
-      "id": "7b77f8dd-979d-4a4e-adf3-2963406eced6",
+      "id": "ffedf6f9-ad9a-4a11-b29b-5498ba9e1fb0",
       "name": "Notifications",
       "description": {
         "content": "",
@@ -245,7 +245,7 @@
       },
       "item": [
         {
-          "id": "da87f396-afa6-429f-b744-ee3ed66bc408",
+          "id": "3dd749c1-bb6b-4d92-a2e8-ee2c6501bccb",
           "name": "List in-app notifications (newest first) with the unread count",
           "request": {
             "name": "List in-app notifications (newest first) with the unread count",
@@ -271,7 +271,7 @@
           },
           "response": [
             {
-              "id": "f420d3c0-e05d-4e86-9415-a2c3f67fadb4",
+              "id": "f3c0673a-b956-4e79-b0f9-8e3808898f81",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -283,7 +283,7 @@
                   "query": [
                     {
                       "key": "unreadOnly",
-                      "value": "false"
+                      "value": "true"
                     }
                   ],
                   "variable": []
@@ -310,7 +310,7 @@
           }
         },
         {
-          "id": "4d5b1d0a-77de-4438-b8e3-6bf89c021212",
+          "id": "5ae1b6f3-60a0-4c80-aa2f-a51eab6a59ec",
           "name": "Mark one notification as read",
           "request": {
             "name": "Mark one notification as read",
@@ -339,7 +339,7 @@
           },
           "response": [
             {
-              "id": "dee3fa7a-72b7-4523-9231-207184257100",
+              "id": "1f738612-012b-4a9f-bce9-edf904f83c3c",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -383,7 +383,7 @@
           }
         },
         {
-          "id": "4e975911-d64e-4191-bee3-6bafd02619bf",
+          "id": "3cfb6377-08c5-478b-bd49-31b7f0d241ff",
           "name": "Mark all notifications as read",
           "request": {
             "name": "Mark all notifications as read",
@@ -403,7 +403,7 @@
           },
           "response": [
             {
-              "id": "aba6ea9f-0b07-4412-b515-285689223ab2",
+              "id": "ff3f437e-b7a9-4abd-99be-ba8e85d6db8a",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -441,7 +441,7 @@
       "event": []
     },
     {
-      "id": "5eafdfb9-487a-4fb6-846c-16a122e700c6",
+      "id": "9458b89f-0f9a-4cac-8d80-3b8afd58a2ee",
       "name": "Banks",
       "description": {
         "content": "",
@@ -449,7 +449,7 @@
       },
       "item": [
         {
-          "id": "f2c2edd5-61c3-4e37-a2ab-e979c0f8a34e",
+          "id": "acc3b42e-a02f-4609-b8da-1303cade569e",
           "name": "List Nigerian banks and the codes to use for beneficiaries (cached)",
           "request": {
             "name": "List Nigerian banks and the codes to use for beneficiaries (cached)",
@@ -468,7 +468,7 @@
           },
           "response": [
             {
-              "id": "34c60aa4-a66e-4a34-b1d4-077b548f72dd",
+              "id": "82541f17-7102-49e0-8e74-574185cea517",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -502,7 +502,7 @@
           }
         },
         {
-          "id": "b93b96fa-e942-426e-97be-c0e7d8c3891a",
+          "id": "b482ba9c-fbe2-4af1-89c3-8629028b47cf",
           "name": "Look up the account holder name (name enquiry) before saving a beneficiary",
           "request": {
             "name": "Look up the account holder name (name enquiry) before saving a beneficiary",
@@ -519,13 +519,13 @@
                 {
                   "disabled": false,
                   "key": "bankCode",
-                  "value": "46377",
+                  "value": "6196",
                   "description": "(Required) Bank code from GET /banks, e.g. \"058\"."
                 },
                 {
                   "disabled": false,
                   "key": "accountNumber",
-                  "value": "5932377761",
+                  "value": "9503182226",
                   "description": "(Required) 10-digit NUBAN account number."
                 }
               ],
@@ -535,7 +535,7 @@
           },
           "response": [
             {
-              "id": "bcfda2d1-7c01-4483-93ce-6c5dffd4bf74",
+              "id": "90ed4b98-2452-4315-9eb3-36ccb1a1a344",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -548,11 +548,11 @@
                   "query": [
                     {
                       "key": "bankCode",
-                      "value": "46377"
+                      "value": "6196"
                     },
                     {
                       "key": "accountNumber",
-                      "value": "5932377761"
+                      "value": "9503182226"
                     }
                   ],
                   "variable": []
@@ -582,7 +582,7 @@
       "event": []
     },
     {
-      "id": "7303d642-0800-48af-b206-a91232a75334",
+      "id": "8e0e6169-b203-4762-8e94-9bce9f177036",
       "name": "History & statements",
       "description": {
         "content": "",
@@ -590,7 +590,7 @@
       },
       "item": [
         {
-          "id": "bd402af6-414c-40c9-b3d2-8e4298b58138",
+          "id": "f30ec543-68c9-4505-86a3-7d6ea7194f96",
           "name": "Transaction history (every ledger movement), filterable by type, status and date",
           "request": {
             "name": "Transaction history (every ledger movement), filterable by type, status and date",
@@ -606,23 +606,23 @@
                 {
                   "disabled": false,
                   "key": "type",
-                  "value": "ADJUSTMENT"
+                  "value": "SAVINGS_CREDIT"
                 },
                 {
                   "disabled": false,
                   "key": "status",
-                  "value": "PENDING"
+                  "value": "FAILED"
                 },
                 {
                   "disabled": false,
                   "key": "from",
-                  "value": "2020-10-03T13:10:24.890Z",
+                  "value": "1974-04-04T22:07:16.456Z",
                   "description": "ISO date/time, inclusive."
                 },
                 {
                   "disabled": false,
                   "key": "to",
-                  "value": "2020-10-03T13:10:24.890Z",
+                  "value": "1974-04-04T22:07:16.456Z",
                   "description": "ISO date/time, inclusive."
                 }
               ],
@@ -632,7 +632,7 @@
           },
           "response": [
             {
-              "id": "ae4928bd-de5a-45ac-97c3-f2f69c17387b",
+              "id": "664df3d0-4dac-4057-ab18-cb2400c93ef4",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -644,19 +644,19 @@
                   "query": [
                     {
                       "key": "type",
-                      "value": "ADJUSTMENT"
+                      "value": "SAVINGS_CREDIT"
                     },
                     {
                       "key": "status",
-                      "value": "PENDING"
+                      "value": "FAILED"
                     },
                     {
                       "key": "from",
-                      "value": "2020-10-03T13:10:24.890Z"
+                      "value": "1974-04-04T22:07:16.456Z"
                     },
                     {
                       "key": "to",
-                      "value": "2020-10-03T13:10:24.890Z"
+                      "value": "1974-04-04T22:07:16.456Z"
                     }
                   ],
                   "variable": []
@@ -683,7 +683,7 @@
           }
         },
         {
-          "id": "86001de4-b8d7-4dd9-9c1d-887ceac3c35c",
+          "id": "74a516bc-dde2-4134-a9a6-b9506206ff4f",
           "name": "One transaction with its double-entry lines",
           "request": {
             "name": "One transaction with its double-entry lines",
@@ -711,7 +711,7 @@
           },
           "response": [
             {
-              "id": "0d807eff-3a3f-488b-a76e-aafd4daf0aa5",
+              "id": "07c4971c-763f-48f7-8b61-d58e4b5d178e",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -754,7 +754,7 @@
           }
         },
         {
-          "id": "70ca0a3d-4398-4d04-8346-80607b5d5658",
+          "id": "5672b6db-c57e-4c00-85ed-20d760a2e58e",
           "name": "Receipt for a transaction (JSON, or printable HTML with ?format=html)",
           "request": {
             "name": "Receipt for a transaction (JSON, or printable HTML with ?format=html)",
@@ -790,7 +790,7 @@
           },
           "response": [
             {
-              "id": "7b9c093a-ab35-45d4-8537-29d0fa0775ca",
+              "id": "f2dec801-7e2b-44d1-b3a5-3a4cd4a7c5f8",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -839,7 +839,7 @@
           }
         },
         {
-          "id": "34bc32ed-d721-47d1-9a3b-047f041e1c57",
+          "id": "a690d150-0774-4dfa-8366-fdcc09667521",
           "name": "Collection balance (available / ledger / pending out), every wallet balance, and a reconciliation check",
           "request": {
             "name": "Collection balance (available / ledger / pending out), every wallet balance, and a reconciliation check",
@@ -865,7 +865,7 @@
           },
           "response": [
             {
-              "id": "52a8dfc1-82c1-42ae-8ca3-2613c1fb17b9",
+              "id": "48a6c697-6f0f-4d49-b7ee-a92c9201c96a",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -904,7 +904,7 @@
           }
         },
         {
-          "id": "f4d6d09a-ddbb-4c56-aeb0-6dca44c0cc43",
+          "id": "038d4f9b-9dea-4a9a-bb8b-d35ce5dcf5d6",
           "name": "Account statement with opening/closing balance and running balance (JSON or CSV)",
           "request": {
             "name": "Account statement with opening/closing balance and running balance (JSON or CSV)",
@@ -926,19 +926,19 @@
                 {
                   "disabled": false,
                   "key": "from",
-                  "value": "2020-10-03T13:10:24.890Z",
+                  "value": "1974-04-04T22:07:16.456Z",
                   "description": "Defaults to 30 days ago."
                 },
                 {
                   "disabled": false,
                   "key": "to",
-                  "value": "2020-10-03T13:10:24.890Z",
+                  "value": "1974-04-04T22:07:16.456Z",
                   "description": "Defaults to now."
                 },
                 {
                   "disabled": false,
                   "key": "format",
-                  "value": "json",
+                  "value": "csv",
                   "description": "json (default) or csv."
                 }
               ],
@@ -948,7 +948,7 @@
           },
           "response": [
             {
-              "id": "28fc23ed-5aa1-435d-a34f-b49ea8aa37ad",
+              "id": "b8280806-1ce4-4d71-a003-af70181c6c32",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -964,15 +964,15 @@
                     },
                     {
                       "key": "from",
-                      "value": "2020-10-03T13:10:24.890Z"
+                      "value": "1974-04-04T22:07:16.456Z"
                     },
                     {
                       "key": "to",
-                      "value": "2020-10-03T13:10:24.890Z"
+                      "value": "1974-04-04T22:07:16.456Z"
                     },
                     {
                       "key": "format",
-                      "value": "json"
+                      "value": "csv"
                     }
                   ],
                   "variable": []
@@ -1002,7 +1002,7 @@
       "event": []
     },
     {
-      "id": "1134c23c-da9f-4c52-9b04-ce53bbc2c303",
+      "id": "011bb335-edf9-4b84-a974-06326db02443",
       "name": "KYC",
       "description": {
         "content": "",
@@ -1010,7 +1010,7 @@
       },
       "item": [
         {
-          "id": "258a8db2-c0e5-49e4-ae45-f42c3c6ca145",
+          "id": "a58c2080-4c9f-479d-ba6f-950933fb898e",
           "name": "Verify identity: BVN or NIN + selfie (liveness and face match) — Dojah or Prembly",
           "request": {
             "name": "Verify identity: BVN or NIN + selfie (liveness and face match) — Dojah or Prembly",
@@ -1038,7 +1038,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"51837669957\",\n  \"selfieImage\": \"o7WNE+cUhAxdGeDw73WGOCOmDVIgsaWm6wmwb5nnpIeU+faikgH8ZJ3lhNpuu+YzYm/NbiLHWtb7nVbsvGW4UIBsPh294u/cbVTx37RaQ\"\n}",
+              "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"52481197856\",\n  \"selfieImage\": \"wWfqjIveIErqeWx2ygWt6/uTvySd0m7csRK74Xuz1QpHWoO237jXW7eZW2G1ejKL6UxMX9ho5myJdZriVn0KZQ/6SWfRXAZ661mte6w+==\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1048,7 +1048,7 @@
           },
           "response": [
             {
-              "id": "b041a118-9ea1-436e-9aab-10493d5ea64e",
+              "id": "56e7e080-fc4f-484d-aff3-a6081a278ced",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1064,7 +1064,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"51837669957\",\n  \"selfieImage\": \"o7WNE+cUhAxdGeDw73WGOCOmDVIgsaWm6wmwb5nnpIeU+faikgH8ZJ3lhNpuu+YzYm/NbiLHWtb7nVbsvGW4UIBsPh294u/cbVTx37RaQ\"\n}",
+                  "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"52481197856\",\n  \"selfieImage\": \"wWfqjIveIErqeWx2ygWt6/uTvySd0m7csRK74Xuz1QpHWoO237jXW7eZW2G1ejKL6UxMX9ho5myJdZriVn0KZQ/6SWfRXAZ661mte6w+==\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1091,7 +1091,7 @@
           }
         },
         {
-          "id": "c41f3fc6-4796-4cf8-97cd-31b8075a091c",
+          "id": "ad0c47b3-ca00-469d-84cb-af9977aed6c2",
           "name": "Start the hosted verification flow (KYC_PROVIDER=didit or bytid)",
           "request": {
             "name": "Start the hosted verification flow (KYC_PROVIDER=didit or bytid)",
@@ -1129,7 +1129,7 @@
           },
           "response": [
             {
-              "id": "82c3a93b-dee4-4f96-8505-b264f80bb823",
+              "id": "d4817cf9-24d4-4a5e-8b3f-c76867e639c8",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1172,7 +1172,7 @@
           }
         },
         {
-          "id": "3dd854ce-ca36-46f3-84f3-abab20e4041f",
+          "id": "181e4106-7cc3-49b9-afb7-2265558a556c",
           "name": "Current KYC status, which provider is used, and the latest attempt",
           "request": {
             "name": "Current KYC status, which provider is used, and the latest attempt",
@@ -1192,7 +1192,7 @@
           },
           "response": [
             {
-              "id": "1a380878-b609-453a-a3f9-9046acd856cb",
+              "id": "43e2b398-05d1-4c6c-92d0-dd238209cc07",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1227,7 +1227,7 @@
           }
         },
         {
-          "id": "2312dc19-b614-416d-86d1-fe7f6295634a",
+          "id": "21f6aca2-ccf3-43af-a800-f022df9fb72a",
           "name": "Recent verification attempts (audit trail)",
           "request": {
             "name": "Recent verification attempts (audit trail)",
@@ -1247,7 +1247,7 @@
           },
           "response": [
             {
-              "id": "49e4aab0-c612-437a-9885-fc065d17b8a0",
+              "id": "b6608fb6-855b-496d-a1da-9d0d78ea6c6e",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1285,7 +1285,7 @@
       "event": []
     },
     {
-      "id": "7011a8d0-f48e-4f03-90be-079d863b7533",
+      "id": "16c11946-ed38-406e-80b0-5bb22ad52c62",
       "name": "Auth",
       "description": {
         "content": "",
@@ -1293,7 +1293,7 @@
       },
       "item": [
         {
-          "id": "1dbf191b-6f59-4e81-a0c4-51be0fd27f7a",
+          "id": "b5e29296-a399-441a-8047-84753ca2c964",
           "name": "Create an account",
           "request": {
             "name": "Create an account",
@@ -1321,7 +1321,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"ada@example.com\",\n  \"password\": \"string\",\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Obi\",\n  \"redirectTo\": \"http://CPEMuqtm.zekKsb.Tn3V+puUt8IqMMXVoQz26S8pzZkE5U\"\n}",
+              "raw": "{\n  \"email\": \"ada@example.com\",\n  \"password\": \"string\",\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Obi\",\n  \"redirectTo\": \"http://OurFqlsqMqOvmXjeHvnlBmZySzXxpPd.btGlyVsFWwmzJW.xsw9dGuP2lJj-FOZzapNwMwTxcZebYT0sxIFkt2B,qkvSjhe1\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1331,7 +1331,7 @@
           },
           "response": [
             {
-              "id": "69c00c30-d7da-426d-b599-aa0540df3071",
+              "id": "66b1c5cd-3d85-4e9e-be26-7cc75365b24b",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1347,7 +1347,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"ada@example.com\",\n  \"password\": \"string\",\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Obi\",\n  \"redirectTo\": \"http://CPEMuqtm.zekKsb.Tn3V+puUt8IqMMXVoQz26S8pzZkE5U\"\n}",
+                  "raw": "{\n  \"email\": \"ada@example.com\",\n  \"password\": \"string\",\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Obi\",\n  \"redirectTo\": \"http://OurFqlsqMqOvmXjeHvnlBmZySzXxpPd.btGlyVsFWwmzJW.xsw9dGuP2lJj-FOZzapNwMwTxcZebYT0sxIFkt2B,qkvSjhe1\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1374,7 +1374,7 @@
           }
         },
         {
-          "id": "bda83dc7-8745-47d7-82f8-915c82a0efdf",
+          "id": "a1392d0f-e8a5-439f-be2a-4ab4a1dbcb8b",
           "name": "Sign in with email and password; returns access and refresh tokens",
           "request": {
             "name": "Sign in with email and password; returns access and refresh tokens",
@@ -1399,7 +1399,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"PbMW3KGWE@jaCKiTpMhDuZ.yse\",\n  \"password\": \"string\"\n}",
+              "raw": "{\n  \"email\": \"oh6Nx5ugKs@XeapWJrqctomNwiHiOCKnMKEkflJXjdbP.rk\",\n  \"password\": \"string\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1409,7 +1409,7 @@
           },
           "response": [
             {
-              "id": "1dde12b1-ef7f-45f0-9533-5ba8f5c5856d",
+              "id": "6cc6d541-cbcf-4b23-aeda-852d90fe8eb8",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1425,7 +1425,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"PbMW3KGWE@jaCKiTpMhDuZ.yse\",\n  \"password\": \"string\"\n}",
+                  "raw": "{\n  \"email\": \"oh6Nx5ugKs@XeapWJrqctomNwiHiOCKnMKEkflJXjdbP.rk\",\n  \"password\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1464,7 +1464,7 @@
           }
         },
         {
-          "id": "9429802a-7c9c-44a4-baf4-eb23ff4c6c39",
+          "id": "b53e3eeb-a3fc-4e71-ad3d-12f94dc5461e",
           "name": "Exchange a refresh token for a new access token (keeps the session alive)",
           "request": {
             "name": "Exchange a refresh token for a new access token (keeps the session alive)",
@@ -1499,7 +1499,7 @@
           },
           "response": [
             {
-              "id": "1dbd45f4-5817-48c6-ab39-83079f90373a",
+              "id": "f9bcf8ce-ca7b-4516-aab2-33039b506139",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1554,7 +1554,7 @@
           }
         },
         {
-          "id": "39bb452c-1b48-49d3-bd4e-87b4c7ce337d",
+          "id": "cee6e3b5-4b5a-43c9-90f3-a4228bde5d39",
           "name": "Sign out (revokes the refresh token for this device, or all devices)",
           "request": {
             "name": "Sign out (revokes the refresh token for this device, or all devices)",
@@ -1579,7 +1579,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"scope\": \"local\"\n}",
+              "raw": "{\n  \"scope\": \"global\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1589,7 +1589,7 @@
           },
           "response": [
             {
-              "id": "89174fd0-cf62-49f3-be2f-c49ed2d125cf",
+              "id": "85aa1873-9a4a-4f01-9f83-afa7cea77987",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1613,7 +1613,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"scope\": \"local\"\n}",
+                  "raw": "{\n  \"scope\": \"global\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1640,7 +1640,7 @@
           }
         },
         {
-          "id": "ceb69924-878c-4b54-89d2-0b1e21bfebf6",
+          "id": "f70c6de9-dbd3-4d18-a34b-644ab19b9d3b",
           "name": "Send a password-reset email",
           "request": {
             "name": "Send a password-reset email",
@@ -1669,7 +1669,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"Jq6IlrZo@PYUEhS.uxat\",\n  \"redirectTo\": \"http://oFAQYDJsbXlsjZIgkgDQRyYSNa.cyjzGD65q.S9p,gtNWu0paqLQgWUigFuXcnYBiyZG2d\"\n}",
+              "raw": "{\n  \"email\": \"0imbrJzSRdh2l4@kilLBSrxRfIq.wd\",\n  \"redirectTo\": \"https://mgVDEMjL.wfkcQWyy\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1679,7 +1679,7 @@
           },
           "response": [
             {
-              "id": "67ba5ba9-a27a-43b5-bf4d-94aea69a2b82",
+              "id": "acc70733-93e3-4ab0-a7e4-f173a730ac03",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1696,7 +1696,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"Jq6IlrZo@PYUEhS.uxat\",\n  \"redirectTo\": \"http://oFAQYDJsbXlsjZIgkgDQRyYSNa.cyjzGD65q.S9p,gtNWu0paqLQgWUigFuXcnYBiyZG2d\"\n}",
+                  "raw": "{\n  \"email\": \"0imbrJzSRdh2l4@kilLBSrxRfIq.wd\",\n  \"redirectTo\": \"https://mgVDEMjL.wfkcQWyy\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1723,7 +1723,7 @@
           }
         },
         {
-          "id": "5add772b-8860-4b17-91ef-756ab7238fd7",
+          "id": "2f9bb8cb-874d-4383-b43b-34ccb39bb911",
           "name": "Set a new password using the code from the reset email",
           "request": {
             "name": "Set a new password using the code from the reset email",
@@ -1749,7 +1749,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"Grv@xowWEHJjJd.lur\",\n  \"token\": \"82440778\",\n  \"newPassword\": \"string\"\n}",
+              "raw": "{\n  \"email\": \"rF5mZyMdR0@EBCA.kqtk\",\n  \"token\": \"794386\",\n  \"newPassword\": \"string\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1759,7 +1759,7 @@
           },
           "response": [
             {
-              "id": "56b465cb-ffc6-4c6e-b685-87bc492f7a8e",
+              "id": "776b800f-3a47-4825-a4ab-491de3e4ff50",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1776,7 +1776,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"Grv@xowWEHJjJd.lur\",\n  \"token\": \"82440778\",\n  \"newPassword\": \"string\"\n}",
+                  "raw": "{\n  \"email\": \"rF5mZyMdR0@EBCA.kqtk\",\n  \"token\": \"794386\",\n  \"newPassword\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1803,7 +1803,7 @@
           }
         },
         {
-          "id": "ebab8b8d-bab0-48d5-9ce4-53553ceeed94",
+          "id": "9ade2eff-7ba2-4cee-a0e1-1a3ae109545a",
           "name": "Change the password of the signed-in user",
           "request": {
             "name": "Change the password of the signed-in user",
@@ -1839,7 +1839,7 @@
           },
           "response": [
             {
-              "id": "e9ef7b93-8d6e-432d-822e-4634ff678cb8",
+              "id": "c813f872-64fe-481a-8e01-ec7b2260175b",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1894,7 +1894,7 @@
       "event": []
     },
     {
-      "id": "70e3758e-529f-4d36-a94b-7ceccb53101f",
+      "id": "bb44b715-f960-4700-987f-4c33de52fd9e",
       "name": "Users",
       "description": {
         "content": "",
@@ -1902,7 +1902,7 @@
       },
       "item": [
         {
-          "id": "634af91a-948a-4b93-8179-c88fae0d8aeb",
+          "id": "6e125ec3-49ea-4b38-8ab0-de937792b01f",
           "name": "The signed-in user's profile, including KYC status",
           "request": {
             "name": "The signed-in user's profile, including KYC status",
@@ -1922,7 +1922,7 @@
           },
           "response": [
             {
-              "id": "f1231ffe-4162-42a1-bb5a-606d4f30ebfd",
+              "id": "8148d587-9f7a-4949-99c7-233a4ab3c495",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1957,7 +1957,7 @@
           }
         },
         {
-          "id": "e0593438-434b-4cf0-bd1a-c62c5ed083a7",
+          "id": "fa84fb7b-1408-4b2c-9615-1c33f0d1ab38",
           "name": "Update first name, last name or phone",
           "request": {
             "name": "Update first name, last name or phone",
@@ -1982,7 +1982,7 @@
             "method": "PATCH",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"phone\": \"08094216220\"\n}",
+              "raw": "{\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"phone\": \"09182200845\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1992,7 +1992,7 @@
           },
           "response": [
             {
-              "id": "c1494415-89e9-45b8-b510-0a9e16f7ba28",
+              "id": "621a0446-de0d-42a1-9239-241f389b290d",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2008,7 +2008,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"phone\": \"08094216220\"\n}",
+                  "raw": "{\n  \"firstName\": \"string\",\n  \"lastName\": \"string\",\n  \"phone\": \"09182200845\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2035,7 +2035,7 @@
           }
         },
         {
-          "id": "c5955045-257f-4657-a9fa-0619b1a6c751",
+          "id": "4321af52-ca51-40a9-b0c1-2da6f57be96d",
           "name": "Tier limits for this user (depend on KYC) and how much is used today",
           "request": {
             "name": "Tier limits for this user (depend on KYC) and how much is used today",
@@ -2056,7 +2056,7 @@
           },
           "response": [
             {
-              "id": "04688cca-b537-47c1-bdd6-3421631333d0",
+              "id": "5a3fa4bb-ed03-4be1-9e63-7a36e99c3c34",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2095,7 +2095,7 @@
       "event": []
     },
     {
-      "id": "546b8f0b-39a8-4546-a01e-4820482afcfa",
+      "id": "5072beee-af8d-4efb-a058-cf20a1985bcb",
       "name": "Wallets (savings)",
       "description": {
         "content": "",
@@ -2103,7 +2103,7 @@
       },
       "item": [
         {
-          "id": "c49b9a3c-4bf3-4c35-9236-a143a0dc42a6",
+          "id": "392fed8c-7554-420d-a573-70269b173bf5",
           "name": "Create a savings wallet (pocket)",
           "request": {
             "name": "Create a savings wallet (pocket)",
@@ -2137,7 +2137,7 @@
           },
           "response": [
             {
-              "id": "e50fd006-235d-42dc-9340-5e04e17903a7",
+              "id": "ca4c405c-05ad-4a6b-b10c-cd303417efff",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2179,7 +2179,7 @@
           }
         },
         {
-          "id": "18fc22b9-867c-43d4-8c95-d5ebd1e5f944",
+          "id": "7c13789f-20d4-4f3c-8111-3f0283e4fabd",
           "name": "List wallets with their balances (kobo, as strings) and split rule",
           "request": {
             "name": "List wallets with their balances (kobo, as strings) and split rule",
@@ -2198,7 +2198,7 @@
           },
           "response": [
             {
-              "id": "8384075e-8386-4f3a-842c-fb6c6e71f5ea",
+              "id": "c48d08f4-0892-49e2-89ea-8e5451ce04f2",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2232,7 +2232,7 @@
           }
         },
         {
-          "id": "97177117-c24f-4f75-ad38-d50f18d3a14d",
+          "id": "afa4e348-09a9-4cb3-8ec7-292e01741f39",
           "name": "One wallet with its balance",
           "request": {
             "name": "One wallet with its balance",
@@ -2260,7 +2260,7 @@
           },
           "response": [
             {
-              "id": "4f1ffd04-496f-4453-84dd-d676f9d2efee",
+              "id": "54035532-5c6b-455f-b93c-63045a589f75",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2303,7 +2303,7 @@
           }
         },
         {
-          "id": "b6c45ab3-d3f1-45a1-a7c6-5bff066eef06",
+          "id": "a6a1d396-073d-46c4-8202-9a1bbb0c104b",
           "name": "Rename a wallet",
           "request": {
             "name": "Rename a wallet",
@@ -2346,7 +2346,7 @@
           },
           "response": [
             {
-              "id": "93c392f4-287d-43a4-a4a2-7660595978e6",
+              "id": "4a4283c4-9f21-452d-b985-51987738a6b3",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2397,7 +2397,7 @@
           }
         },
         {
-          "id": "a784ea46-04f1-4b98-9cc1-9f9e32c7f72f",
+          "id": "3de585a8-5ea1-4615-8196-914cd1eed6b2",
           "name": "Delete an EMPTY wallet (its split rule is removed too)",
           "request": {
             "name": "Delete an EMPTY wallet (its split rule is removed too)",
@@ -2425,7 +2425,7 @@
           },
           "response": [
             {
-              "id": "4e050784-d167-4643-8933-294f4dcb6724",
+              "id": "4838cbe7-ec60-446e-8c7a-8b31edec0241",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2471,7 +2471,7 @@
       "event": []
     },
     {
-      "id": "009bd10f-d31e-40f5-9d7a-ab7a74d2bef8",
+      "id": "4c74b002-1c4c-4528-9ca0-0025af716641",
       "name": "Beneficiaries",
       "description": {
         "content": "",
@@ -2479,7 +2479,7 @@
       },
       "item": [
         {
-          "id": "7b8b09b7-3eb5-409c-bcd8-0c0a5662f090",
+          "id": "26baf85f-99df-4348-84fd-50fd0992b2aa",
           "name": "Save a bank account to pay (name is confirmed with the bank)",
           "request": {
             "name": "Save a bank account to pay (name is confirmed with the bank)",
@@ -2506,7 +2506,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"accountNumber\": \"5404129108\",\n  \"bankCode\": \"4406\",\n  \"accountName\": \"string\",\n  \"bankName\": \"string\",\n  \"nickname\": \"string\"\n}",
+              "raw": "{\n  \"accountNumber\": \"5538560763\",\n  \"bankCode\": \"485395\",\n  \"accountName\": \"string\",\n  \"bankName\": \"string\",\n  \"nickname\": \"string\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2516,7 +2516,7 @@
           },
           "response": [
             {
-              "id": "377a8fe5-f5a1-4fa8-a38c-6784347fe18e",
+              "id": "85d4f475-23c9-49b7-a5af-d1595128050d",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2531,7 +2531,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"accountNumber\": \"5404129108\",\n  \"bankCode\": \"4406\",\n  \"accountName\": \"string\",\n  \"bankName\": \"string\",\n  \"nickname\": \"string\"\n}",
+                  "raw": "{\n  \"accountNumber\": \"5538560763\",\n  \"bankCode\": \"485395\",\n  \"accountName\": \"string\",\n  \"bankName\": \"string\",\n  \"nickname\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2558,7 +2558,7 @@
           }
         },
         {
-          "id": "6aaaa9eb-85ee-44eb-8098-326d7d04ed1d",
+          "id": "cd083c0c-c85b-420c-8562-4ba471f899b2",
           "name": "List beneficiaries with their split rule",
           "request": {
             "name": "List beneficiaries with their split rule",
@@ -2577,7 +2577,7 @@
           },
           "response": [
             {
-              "id": "9d436a4e-af43-4bc2-991a-f6faf135ec24",
+              "id": "c90b1f16-42bb-4ede-b66a-94ba4fe5a687",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2611,7 +2611,7 @@
           }
         },
         {
-          "id": "1621353b-f75a-44d0-b2f6-da5794ab2c5b",
+          "id": "d432e215-fbf6-494f-8890-53c58c8dadfc",
           "name": "One beneficiary, including the total paid to them so far",
           "request": {
             "name": "One beneficiary, including the total paid to them so far",
@@ -2639,7 +2639,7 @@
           },
           "response": [
             {
-              "id": "abaea348-904b-4388-8a11-32f2b5d2628c",
+              "id": "c9a9b4c7-66b9-4e9d-a3fe-57c76d0d8b29",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2682,7 +2682,7 @@
           }
         },
         {
-          "id": "68b2f11e-75ad-4acd-a38b-c1bc89b15ea9",
+          "id": "f077a036-0d3e-4503-acbd-f7b34abed318",
           "name": "Change the nickname (bank details cannot be edited — add a new beneficiary)",
           "request": {
             "name": "Change the nickname (bank details cannot be edited — add a new beneficiary)",
@@ -2725,7 +2725,7 @@
           },
           "response": [
             {
-              "id": "aefa1e28-35c8-4d7a-a31e-ea05d7adc04a",
+              "id": "43eaf16d-3bd2-4d7a-b264-1e4f7d5aa599",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2776,7 +2776,7 @@
           }
         },
         {
-          "id": "71dbabc0-e4e1-492a-af7e-bb57b1c19868",
+          "id": "9dc2bfaa-4927-4d9e-b675-76ab73c02607",
           "name": "Delete a beneficiary (and its split rule); history is kept",
           "request": {
             "name": "Delete a beneficiary (and its split rule); history is kept",
@@ -2804,7 +2804,7 @@
           },
           "response": [
             {
-              "id": "b65b40ed-de03-4c27-bce4-e2400da678c2",
+              "id": "e6092471-7e34-40dd-8170-8fd76d07a2bc",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2850,7 +2850,7 @@
       "event": []
     },
     {
-      "id": "29dff9e6-581c-4a87-8021-a5ce3678d416",
+      "id": "b30b7f20-401b-4197-bd0b-7e327b4df1b7",
       "name": "Split rules",
       "description": {
         "content": "",
@@ -2858,7 +2858,7 @@
       },
       "item": [
         {
-          "id": "3fde0574-14cc-4d0f-b723-c0910d5c140e",
+          "id": "e61a432e-6013-47d4-abe4-5a7b5cf5d73e",
           "name": "Create a rule: FIXED kobo or PERCENTAGE (basis points) to one wallet or beneficiary",
           "request": {
             "name": "Create a rule: FIXED kobo or PERCENTAGE (basis points) to one wallet or beneficiary",
@@ -2882,7 +2882,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"type\": \"PERCENTAGE\",\n  \"value\": \"string\",\n  \"priority\": 6.670137063293756,\n  \"walletId\": \"0400050a-63f0-f678-0828-d7765a70444e\",\n  \"beneficiaryId\": \"9102cb6e-5160-42a2-918f-ade200616298\"\n}",
+              "raw": "{\n  \"type\": \"FIXED\",\n  \"value\": \"string\",\n  \"priority\": 2.6745482650862744,\n  \"walletId\": \"8ffe0745-a92a-dc7f-1a88-7167cd0f09a9\",\n  \"beneficiaryId\": \"1c42cac7-86be-c622-937b-f5486a53c1ef\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2892,7 +2892,7 @@
           },
           "response": [
             {
-              "id": "ad4e1a55-cdef-49c9-b57f-4dde1bdcb08d",
+              "id": "403b449f-3cba-4af9-a93a-9a1e72d330d3",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2907,7 +2907,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"type\": \"PERCENTAGE\",\n  \"value\": \"string\",\n  \"priority\": 6.670137063293756,\n  \"walletId\": \"0400050a-63f0-f678-0828-d7765a70444e\",\n  \"beneficiaryId\": \"9102cb6e-5160-42a2-918f-ade200616298\"\n}",
+                  "raw": "{\n  \"type\": \"FIXED\",\n  \"value\": \"string\",\n  \"priority\": 2.6745482650862744,\n  \"walletId\": \"8ffe0745-a92a-dc7f-1a88-7167cd0f09a9\",\n  \"beneficiaryId\": \"1c42cac7-86be-c622-937b-f5486a53c1ef\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2934,7 +2934,7 @@
           }
         },
         {
-          "id": "519c03c5-7fc9-48d2-9613-14077403d58d",
+          "id": "0c37aaf6-2922-418d-84b4-887cea2c8623",
           "name": "List rules in the order they are applied (priority, then age)",
           "request": {
             "name": "List rules in the order they are applied (priority, then age)",
@@ -2953,7 +2953,7 @@
           },
           "response": [
             {
-              "id": "37738b5c-cef4-4787-be3f-aba384eebc33",
+              "id": "4f9ab0df-8a0b-4fb9-988a-d70c7cfc62d4",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2987,7 +2987,7 @@
           }
         },
         {
-          "id": "aeea9bae-8cfd-4a65-aca9-90070dd48e4e",
+          "id": "df7cc12f-38d8-435c-ac28-031e6e597ff9",
           "name": "Preview how an amount would be split right now (no money moves)",
           "request": {
             "name": "Preview how an amount would be split right now (no money moves)",
@@ -3022,7 +3022,7 @@
           },
           "response": [
             {
-              "id": "e3a1d17e-2a75-4478-ac5f-1789beaa8fd7",
+              "id": "e6a84364-f2a1-474d-95e2-9e5205beda70",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3065,7 +3065,7 @@
           }
         },
         {
-          "id": "c2f4d174-f8ec-4878-9408-96398ad4b453",
+          "id": "fff4773f-0b05-4c25-8990-8fd3f6e1ab4a",
           "name": "One rule",
           "request": {
             "name": "One rule",
@@ -3093,7 +3093,7 @@
           },
           "response": [
             {
-              "id": "000ad3f0-0ffc-4ec2-8af8-04899ce7ee06",
+              "id": "e18d9d97-c10e-4eff-bd43-2fb88347ce72",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3136,7 +3136,7 @@
           }
         },
         {
-          "id": "6ce32944-722d-42b5-8f7a-bf4eb7e57d81",
+          "id": "116ec812-2c22-4799-a439-1da1d154574f",
           "name": "Change type, value, priority or turn a rule on/off",
           "request": {
             "name": "Change type, value, priority or turn a rule on/off",
@@ -3169,7 +3169,7 @@
             "method": "PATCH",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"type\": \"PERCENTAGE\",\n  \"value\": \"string\",\n  \"priority\": 5.47707813941401,\n  \"isActive\": true\n}",
+              "raw": "{\n  \"type\": \"PERCENTAGE\",\n  \"value\": \"string\",\n  \"priority\": 6.50297514277469,\n  \"isActive\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3179,7 +3179,7 @@
           },
           "response": [
             {
-              "id": "2a65ca46-a1e2-494e-96e1-88df19592e76",
+              "id": "02393d6a-e4d9-4b7c-b704-15b8064c1014",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3203,7 +3203,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"type\": \"PERCENTAGE\",\n  \"value\": \"string\",\n  \"priority\": 5.47707813941401,\n  \"isActive\": true\n}",
+                  "raw": "{\n  \"type\": \"PERCENTAGE\",\n  \"value\": \"string\",\n  \"priority\": 6.50297514277469,\n  \"isActive\": true\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3230,7 +3230,7 @@
           }
         },
         {
-          "id": "bf585dc8-c0de-42b6-9d60-ce48b5135aa1",
+          "id": "d86d90db-2fae-426b-8c1f-186189be7455",
           "name": "Delete a rule",
           "request": {
             "name": "Delete a rule",
@@ -3258,7 +3258,7 @@
           },
           "response": [
             {
-              "id": "c453349d-46f9-4a97-9483-6a573eb23a5c",
+              "id": "32bc8659-f215-483f-b6a5-8797480e3c3e",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3304,7 +3304,7 @@
       "event": []
     },
     {
-      "id": "ea804172-5775-464b-9aea-2d462302566c",
+      "id": "5f26493b-c58d-4924-9eb9-019760d04fa5",
       "name": "Transfers",
       "description": {
         "content": "",
@@ -3312,7 +3312,7 @@
       },
       "item": [
         {
-          "id": "55650c25-aa09-406f-b49e-9aaecf8b7fd5",
+          "id": "cc96cb29-28c5-4344-bcff-f91d7df2790c",
           "name": "List money movements made by splits (bank transfers and savings moves)",
           "request": {
             "name": "List money movements made by splits (bank transfers and savings moves)",
@@ -3328,7 +3328,7 @@
                 {
                   "disabled": false,
                   "key": "status",
-                  "value": "REVERSED"
+                  "value": "SUCCEEDED"
                 },
                 {
                   "disabled": false,
@@ -3343,7 +3343,7 @@
           },
           "response": [
             {
-              "id": "7a283744-3542-448e-9eaf-eb3963c1d04f",
+              "id": "562a4049-3cbb-4916-aa71-5264c2622bc5",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3355,7 +3355,7 @@
                   "query": [
                     {
                       "key": "status",
-                      "value": "REVERSED"
+                      "value": "SUCCEEDED"
                     },
                     {
                       "key": "kind",
@@ -3386,7 +3386,7 @@
           }
         },
         {
-          "id": "223e7ed2-c4a4-402f-8903-75e3dba15407",
+          "id": "94707ecc-0f47-4137-b776-63e394eb26ee",
           "name": "One transfer with its provider status",
           "request": {
             "name": "One transfer with its provider status",
@@ -3414,7 +3414,7 @@
           },
           "response": [
             {
-              "id": "4bda920a-0ab6-461e-aaa9-2035c1c24382",
+              "id": "c9edf88d-0ea6-4899-bcd9-366c7c577f34",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3457,7 +3457,7 @@
           }
         },
         {
-          "id": "b6a7a0e3-93f4-4e6a-a82c-6a14fb50bb5b",
+          "id": "ae919db7-9094-4647-9153-e4d3dc287241",
           "name": "Retry a FAILED or REVERSED transfer as a new attempt",
           "request": {
             "name": "Retry a FAILED or REVERSED transfer as a new attempt",
@@ -3497,7 +3497,7 @@
           },
           "response": [
             {
-              "id": "cff83c57-06c5-40e3-9b63-b0c19888c4a8",
+              "id": "fb40721c-8294-4640-95c8-ffc5e5ea1898",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3552,7 +3552,7 @@
       "event": []
     },
     {
-      "id": "1305b4cb-d602-4b85-bfae-d8741eabb4aa",
+      "id": "0258b5de-0c99-4808-ac1a-b0af2e674e6c",
       "name": "Splits",
       "description": {
         "content": "",
@@ -3560,7 +3560,7 @@
       },
       "item": [
         {
-          "id": "5067168f-4537-4979-84a4-e04fb8e1f379",
+          "id": "046d8946-22f8-4388-81c9-e77ccb022d24",
           "name": "Run the split now (manual trigger)",
           "request": {
             "name": "Run the split now (manual trigger)",
@@ -3594,7 +3594,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": \"8841744888\"\n}",
+              "raw": "{\n  \"amount\": \"803348052184193436\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3604,7 +3604,7 @@
           },
           "response": [
             {
-              "id": "88ec823e-dfdb-4818-b48e-f9bd57510096",
+              "id": "9eeea589-78f5-4733-9ac5-08c988b22806",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3628,7 +3628,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"amount\": \"8841744888\"\n}",
+                  "raw": "{\n  \"amount\": \"803348052184193436\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3655,7 +3655,7 @@
           }
         },
         {
-          "id": "d0343cb7-8304-41e6-87ed-7204f05a782e",
+          "id": "e992a861-266c-486d-ba96-1769d3fb8edd",
           "name": "Split history (newest first)",
           "request": {
             "name": "Split history (newest first)",
@@ -3671,7 +3671,7 @@
                 {
                   "disabled": false,
                   "key": "status",
-                  "value": "BLOCKED"
+                  "value": "PROCESSING"
                 }
               ],
               "variable": []
@@ -3680,7 +3680,7 @@
           },
           "response": [
             {
-              "id": "e743afb2-89eb-48c5-9ace-2e5aa44ebdaa",
+              "id": "a18d0f87-eda6-4e69-bf6b-04061e74a073",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3692,7 +3692,7 @@
                   "query": [
                     {
                       "key": "status",
-                      "value": "BLOCKED"
+                      "value": "PROCESSING"
                     }
                   ],
                   "variable": []
@@ -3719,7 +3719,7 @@
           }
         },
         {
-          "id": "0b9620c8-fb0a-482b-a821-082387fa657f",
+          "id": "19b60d0b-5a82-4500-b0ff-f37545a5365a",
           "name": "One split run with every item and its transfer attempts",
           "request": {
             "name": "One split run with every item and its transfer attempts",
@@ -3747,7 +3747,7 @@
           },
           "response": [
             {
-              "id": "50e7c677-6171-44ec-84db-400b9d387d62",
+              "id": "2a2484b7-34f0-4681-8ab3-efde674707df",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3790,7 +3790,7 @@
           }
         },
         {
-          "id": "9ef25990-0e45-49e0-8519-bad7c07cc7dd",
+          "id": "ef7c7355-b8cd-4769-bd93-1f0ca431eb60",
           "name": "The pay-cycle schedule (defaults shown if never saved)",
           "request": {
             "name": "The pay-cycle schedule (defaults shown if never saved)",
@@ -3809,7 +3809,7 @@
           },
           "response": [
             {
-              "id": "fbc9c5d1-c61c-417e-990e-875ee225f345",
+              "id": "72d7a267-9e77-491d-9f3a-283e80084091",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3843,7 +3843,7 @@
           }
         },
         {
-          "id": "6b18b87a-3258-4943-bae7-e74dbab9243c",
+          "id": "b33fa30a-fcf7-46de-9364-cad4cc1184db",
           "name": "Set when the automatic split runs",
           "request": {
             "name": "Set when the automatic split runs",
@@ -3870,7 +3870,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"frequency\": \"WEEKLY\",\n  \"dayOfMonth\": 7.129913363965382,\n  \"dayOfWeek\": 2.1416743146989594,\n  \"hour\": 6.835700815926595,\n  \"autoSplitOnPayIn\": false,\n  \"enabled\": true\n}",
+              "raw": "{\n  \"frequency\": \"MONTHLY\",\n  \"dayOfMonth\": 17.310882967797845,\n  \"dayOfWeek\": 4.408131892287286,\n  \"hour\": 0.11605584414597858,\n  \"autoSplitOnPayIn\": false,\n  \"enabled\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3880,7 +3880,7 @@
           },
           "response": [
             {
-              "id": "29acce05-d2c3-4bae-9033-b527dfe34821",
+              "id": "f91693d9-fbff-46a4-b353-85db5e2a6714",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3895,7 +3895,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"frequency\": \"WEEKLY\",\n  \"dayOfMonth\": 7.129913363965382,\n  \"dayOfWeek\": 2.1416743146989594,\n  \"hour\": 6.835700815926595,\n  \"autoSplitOnPayIn\": false,\n  \"enabled\": true\n}",
+                  "raw": "{\n  \"frequency\": \"MONTHLY\",\n  \"dayOfMonth\": 17.310882967797845,\n  \"dayOfWeek\": 4.408131892287286,\n  \"hour\": 0.11605584414597858,\n  \"autoSplitOnPayIn\": false,\n  \"enabled\": false\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3925,7 +3925,7 @@
       "event": []
     },
     {
-      "id": "d87035af-2af2-431a-b74c-385cdf8b124c",
+      "id": "9c3af34c-ea28-4c86-93e0-225b29a363a1",
       "name": "Collection account",
       "description": {
         "content": "",
@@ -3933,7 +3933,7 @@
       },
       "item": [
         {
-          "id": "293f3f91-1d64-4087-9f17-42c43fc68e04",
+          "id": "b050c900-f630-44b9-8f76-e312ec33275a",
           "name": "The dedicated account number that receives salary, its status and balance",
           "request": {
             "name": "The dedicated account number that receives salary, its status and balance",
@@ -3952,7 +3952,7 @@
           },
           "response": [
             {
-              "id": "2fd3dd4e-8c14-449a-86f3-e77b1745bfbc",
+              "id": "f413ad6c-402f-4ce3-ab1b-6a0550946fd2",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3986,7 +3986,7 @@
           }
         },
         {
-          "id": "21462b45-1a4f-41cc-b562-591740b0578d",
+          "id": "1f772169-3645-4b01-9784-d71ac6d3f49a",
           "name": "Open the collection account (virtual account + savings vault) — requires KYC",
           "request": {
             "name": "Open the collection account (virtual account + savings vault) — requires KYC",
@@ -4019,7 +4019,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"86375810760\"\n}",
+              "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"70123456789\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4029,7 +4029,7 @@
           },
           "response": [
             {
-              "id": "eeb00100-6a12-4870-819c-45e324b28c7a",
+              "id": "e4beeb81-0495-4b1e-8d40-0e718894d601",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4052,7 +4052,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"86375810760\"\n}",
+                  "raw": "{\n  \"idType\": \"NIN\",\n  \"idNumber\": \"70123456789\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4079,7 +4079,7 @@
           }
         },
         {
-          "id": "4b94f484-efd4-4198-bbe5-f702d84f44aa",
+          "id": "9445467d-4413-42d1-9428-934b9c7b2bac",
           "name": "Money received into the collection account (newest first)",
           "request": {
             "name": "Money received into the collection account (newest first)",
@@ -4099,7 +4099,7 @@
           },
           "response": [
             {
-              "id": "d764dde6-2487-4324-8ea8-9d8b3920f2da",
+              "id": "7d943e92-d007-48e3-b3ce-a752c0bdf433",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4134,7 +4134,7 @@
           }
         },
         {
-          "id": "e7f3bf76-6c5f-41c3-af0c-c88f6a283ff9",
+          "id": "21697114-d917-4fbf-b13f-f48ae2ac5e55",
           "name": "SANDBOX: create a test salary pay-in (hosted checkout)",
           "request": {
             "name": "SANDBOX: create a test salary pay-in (hosted checkout)",
@@ -4168,7 +4168,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": \"5766904\",\n  \"callbackUrl\": \"https://wWf.gdpKtE1swDg\"\n}",
+              "raw": "{\n  \"amount\": \"76842366\",\n  \"callbackUrl\": \"http://YMQXuQhwSMXEntVUjFgyF.pkqpegBXFjNtbmlDJQAd.L.FfWNG7sTp4-cEacQfs+g\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4178,7 +4178,7 @@
           },
           "response": [
             {
-              "id": "f187223e-d01b-4a40-abd1-b14f8cba14d8",
+              "id": "970481fc-49e7-4ac7-bced-7015de81ba26",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4202,7 +4202,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"amount\": \"5766904\",\n  \"callbackUrl\": \"https://wWf.gdpKtE1swDg\"\n}",
+                  "raw": "{\n  \"amount\": \"76842366\",\n  \"callbackUrl\": \"http://YMQXuQhwSMXEntVUjFgyF.pkqpegBXFjNtbmlDJQAd.L.FfWNG7sTp4-cEacQfs+g\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4229,7 +4229,7 @@
           }
         },
         {
-          "id": "8ef93fe1-1c80-42ed-ac52-9ed2fe199623",
+          "id": "cd57c92e-ebdf-473c-b040-92ec197c6895",
           "name": "SANDBOX: confirm a test pay-in with the provider (if the webhook has not arrived)",
           "request": {
             "name": "SANDBOX: confirm a test pay-in with the provider (if the webhook has not arrived)",
@@ -4259,7 +4259,7 @@
           },
           "response": [
             {
-              "id": "ccef6972-3173-47eb-ad2e-606d043e5bf2",
+              "id": "9ab8b53d-d74f-4d1e-9daa-14273ea521b9",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4304,7 +4304,7 @@
           }
         },
         {
-          "id": "6b4f80d2-dca6-456c-b5f1-606d1ea82f03",
+          "id": "49f135c9-36ce-48c5-9820-cbb77d850022",
           "name": "DEV ONLY: credit the collection account without the provider",
           "request": {
             "name": "DEV ONLY: credit the collection account without the provider",
@@ -4338,7 +4338,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": \"5766904\",\n  \"callbackUrl\": \"https://wWf.gdpKtE1swDg\"\n}",
+              "raw": "{\n  \"amount\": \"76842366\",\n  \"callbackUrl\": \"http://YMQXuQhwSMXEntVUjFgyF.pkqpegBXFjNtbmlDJQAd.L.FfWNG7sTp4-cEacQfs+g\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4348,7 +4348,7 @@
           },
           "response": [
             {
-              "id": "362c60e0-5919-4a92-aebc-2f6425d3afea",
+              "id": "286329aa-1872-4644-9fc1-5da5866b71ba",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4372,7 +4372,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"amount\": \"5766904\",\n  \"callbackUrl\": \"https://wWf.gdpKtE1swDg\"\n}",
+                  "raw": "{\n  \"amount\": \"76842366\",\n  \"callbackUrl\": \"http://YMQXuQhwSMXEntVUjFgyF.pkqpegBXFjNtbmlDJQAd.L.FfWNG7sTp4-cEacQfs+g\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4402,7 +4402,7 @@
       "event": []
     },
     {
-      "id": "a58ceb53-54b7-4247-aaf9-4fe51d32e485",
+      "id": "dcb44b81-2261-48ef-bbb9-5a8c4edafeb6",
       "name": "Webhooks",
       "description": {
         "content": "",
@@ -4410,7 +4410,7 @@
       },
       "item": [
         {
-          "id": "53381194-0afa-40bf-8048-74f578d29835",
+          "id": "bbf78918-7e5b-426e-9003-5b36376e4c7a",
           "name": "HePaid webhook receiver (called by HePaid, not by apps)",
           "request": {
             "name": "HePaid webhook receiver (called by HePaid, not by apps)",
@@ -4441,7 +4441,7 @@
           },
           "response": [
             {
-              "id": "bb704092-5c17-4058-9a87-2fbbbc7034c8",
+              "id": "974fa006-92d2-4f2f-98e1-62949a56b583",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4503,7 +4503,7 @@
     }
   ],
   "info": {
-    "_postman_id": "cef134c7-72fb-477c-955a-c963c57c49b0",
+    "_postman_id": "27a5499b-7eaf-4bc5-8b15-5b529a6c3ba8",
     "name": "PaySplit API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {

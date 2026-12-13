@@ -12,6 +12,7 @@ export class ProvisionCollectionAccountDto {
    * The same 11-digit BVN/NIN you verified with. Banks need it to open the
    * dedicated account. It is passed to the provider and NOT stored.
    */
+  @ApiProperty({ example: '70123456789' })
   @IsString()
   @Matches(/^\d{11}$/, { message: 'idNumber must be exactly 11 digits.' })
   idNumber: string;

@@ -2203,7 +2203,8 @@
           "idNumber": {
             "type": "string",
             "description": "The same 11-digit BVN/NIN you verified with. Banks need it to open the\ndedicated account. It is passed to the provider and NOT stored.",
-            "pattern": "^\\d{11}$"
+            "pattern": "^\\d{11}$",
+            "example": "70123456789"
           }
         },
         "required": [
